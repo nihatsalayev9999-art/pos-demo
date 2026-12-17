@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mahir POS — Kassa Terminalı</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body class="bg-slate-900 text-white h-screen overflow-hidden flex flex-col">
+
+  <!-- 1. PIN KOD GİRİŞ EKRANI -->
+  <div id="pinScreen" class="fixed inset-0 bg-slate-950 z-50 flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-xs text-center space-y-6">
+      <div class="inline-flex p-4 rounded-2xl bg-amber-500/10 text-amber-400 text-3xl mb-2">
+        <i class="fa-solid fa-cash-register"></i>
+      </div>
+      <h1 class="text-2xl font-bold tracking-tight">Mahir POS Terminal</h1>
+      <p class="text-sm text-slate-400">Daxil olmaq üçün 4 rəqəmli PIN kodu yığın</p>
+      
+      <!-- Nöqtələr -->
+      <div class="flex justify-center gap-3 py-2">
+        <div class="pin-dot w-4 h-4 rounded-full border-2 border-slate-600"></div>
+        <div class="pin-dot w-4 h-4 rounded-full border-2 border-slate-600"></div>
+        <div class="pin-dot w-4 h-4 rounded-full border-2 border-slate-600"></div>
+        <div class="pin-dot w-4 h-4 rounded-full border-2 border-slate-600"></div>
+      </div>
+
+      <!-- Klaviaturası -->
+      <div class="grid grid-cols-3 gap-3 pt-2">
+        <button onclick="pressPin('1')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:scale-95 text-2xl font-semibold transition">1</button>
+        <button onclick="pressPin('2')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:scale-95 text-2xl font-semibold transition">2</button>
+        <button onclick="pressPin('3')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:scale-95 text-2xl font-semibold transition">3</button>
+        <button onclick="pressPin('4')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:scale-95 text-2xl font-semibold transition">4</button>
+        <button onclick="pressPin('5')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:scale-95 text-2xl font-semibold transition">5</button>
+        <button onclick="pressPin('6')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:scale-95 text-2xl font-semibold transition">6</button>
+        <button onclick="pressPin('7')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:scale-95 text-2xl font-semibold transition">7</button>
+        <button onclick="pressPin('8')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:scale-95 text-2xl font-semibold transition">8</button>
+        <button onclick="pressPin('9')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:scale-95 text-2xl font-semibold transition">9</button>
+        <button onclick="clearPin()" class="h-16 rounded-2xl bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 active:scale-95 text-lg font-semibold transition">Sil</button>
+        <button onclick="pressPin('0')" class="h-16 rounded-2xl bg-slate-800/80 hover:bg-slate-700 active:scale-95 text-2xl font-semibold transition">0</button>
+        <button onclick="checkPin()" class="h-16 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 active:scale-95 text-xl font-bold transition">
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 pt-2">Demo PIN: <span class="text-amber-400 font-mono">1234</span></p>
+    </div>
+  </div>
+
+  <!-- 2. ƏSAS KASSA EKRANI -->
+  <!-- Başlıq / Header -->
+  <header class="h-14 bg-slate-950 border-b border-slate-800 px-4 flex items-center justify-between shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold">
+        <i class="fa-solid fa-cash-register"></i>
+      </div>
+      <div>
+        <div class="font-bold text-sm tracking-wide">MAHİR CHEF — MƏRDƏKAN</div>
+        <div class="text-[11px] text-emerald-400 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Kassa Açıqdır • Kassir: Nihat
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button onclick="toggleReport()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold flex items-center gap-2 border border-slate-700">
+        <i class="fa-solid fa-chart-pie text-amber-400"></i> Gün Sonu
+      </button>
+      <button onclick="toggleFullScreen()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">
+        <i class="fa-solid fa-expand"></i>
+      </button>
+      <button onclick="logout()" class="p-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-xs text-rose-400">
+        <i class="fa-solid fa-power-off"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Əsas Gövdə (Menyu + Çek) -->
+  <div class="flex-1 flex overflow-hidden">
+    
+    <!-- SOL: Məhsullar və Kateqoriyalar -->
+    <div class="flex-1 flex flex-col bg-slate-900 border-r border-slate-800 overflow-hidden">
+      
+      <!-- Kateqoriya Düymələri -->
+      <div id="catBar" class="flex gap-2 p-3 bg-slate-950/40 border-b border-slate-800/80 overflow-x-auto hide-scrollbar shrink-0">
+        <button onclick="filterCat('all')" class="cat-btn active px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition">Hamısı</button>
+        <button onclick="filterCat('tortlar')" class="cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Tortlar</button>
+        <button onclick="filterCat('desertler')" class="cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Desertlər</button>
+        <button onclick="filterCat('kruassan')" class="cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Kruassanlar</button>
+        <button onclick="filterCat('ickiler')" class="cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">İçkilər</button>
+      </div>
+
+      <!-- Məhsul Grid-i -->
+      <div id="productGrid" class="flex-1 p-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 overflow-y-auto">
+        <!-- JS dolduracaq -->
+      </div>
+    </div>
+
+    <!-- SAĞ: Çek / Səbət -->
+    <div class="w-80 md:w-96 bg-slate-950 flex flex-col shrink-0">
+      
+      <!-- Səbət Başlığı -->
+      <div class="p-3 border-b border-slate-800 flex items-center justify-between">
+        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">Cari Çek #<span id="orderNum">101</span></div>
+        <button onclick="clearCart()" class="text-xs text-rose-400 hover:underline">Təmizlə</button>
+      </div>
+
+      <!-- Məhsullar Siyahısı -->
+      <div id="cartItems" class="flex-1 p-3 space-y-2 overflow-y-auto">
+        <div class="text-center text-slate-500 text-sm mt-20">Səbət boşdur.<br>Məhsul əlavə edin.</div>
+      </div>
+
+      <!-- Hesab və Ödəniş bloku -->
+      <div class="p-4 bg-slate-900 border-t border-slate-800 space-y-3">
+        <div class="flex justify-between text-sm text-slate-400">
+          <span>Cəmi məhsul:</span>
+          <span id="cartCount" class="font-bold text-white">0</span>
+        </div>
+        <div class="flex justify-between items-baseline pt-1 border-t border-slate-800">
+          <span class="text-base font-bold">Yekun Məbləğ:</span>
+          <span class="text-2xl font-extrabold text-amber-400"><span id="cartTotal">0.00</span> ₼</span>
+        </div>
+
+        <!-- Ödəniş Düymələri -->
+        <div class="grid grid-cols-2 gap-2 pt-2">
+          <button onclick="payOrder('Nağd')" class="h-14 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold flex flex-col items-center justify-center gap-1 shadow-lg shadow-emerald-950/40 transition">
+            <i class="fa-solid fa-money-bill-wave text-base"></i>
+            <span class="text-xs">NAĞD ÖDƏNİŞ</span>
+          </button>
+          <button onclick="payOrder('Kart')" class="h-14 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-bold flex flex-col items-center justify-center gap-1 shadow-lg shadow-blue-950/40 transition">
+            <i class="fa-solid fa-credit-card text-base"></i>
+            <span class="text-xs">KART / POS</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 3. GÜN SONU HESABAT MODALI -->
+  <div id="reportModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <h2 class="text-lg font-bold flex items-center gap-2">
+          <i class="fa-solid fa-chart-pie text-amber-400"></i> Günün Hesabatı (X-Report)
+        </h2>
+        <button onclick="toggleReport()" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex justify-between p-3 rounded-xl bg-slate-950">
+          <span class="text-slate-400">Toplam Sifariş Sayı:</span>
+          <span id="repCount" class="font-bold text-white">0</span>
+        </div>
+        <div class="flex justify-between p-3 rounded-xl bg-emerald-950/30 border border-emerald-800/40">
+          <span class="text-emerald-300">Nağd Kassa:</span>
+          <span id="repCash" class="font-bold text-emerald-400">0.00 ₼</span>
+        </div>
+        <div class="flex justify-between p-3 rounded-xl bg-blue-950/30 border border-blue-800/40">
+          <span class="text-blue-300">Kart / Terminal:</span>
+          <span id="repCard" class="font-bold text-blue-400">0.00 ₼</span>
+        </div>
+        <div class="flex justify-between p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-lg font-bold">
+          <span class="text-amber-400">Ümumi Gəlir:</span>
+          <span id="repTotal" class="text-amber-400">0.00 ₼</span>
+        </div>
+      </div>
+
+      <button onclick="toggleReport()" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold transition">Bağla</button>
+    </div>
+  </div>
+
+  <script>
+    // Nümunə məhsul bazası
+    const PRODUCTS = [
+      { id: 1, name: "San Sebastian", price: 6.50, cat: "desertler", icon: "fa-cake-candles", color: "bg-amber-600" },
+      { id: 2, name: "Klassik Kruassan", price: 3.00, cat: "kruassan", icon: "fa-bread-slice", color: "bg-orange-600" },
+      { id: 3, name: "Şokoladlı Kruassan", price: 4.00, cat: "kruassan", icon: "fa-bread-slice", color: "bg-amber-700" },
+      { id: 4, name: "Qırmızı Məxmər Tortu", price: 25.00, cat: "tortlar", icon: "fa-cake-candles", color: "bg-rose-700" },
+      { id: 5, name: "Ballı Tort (Medovik)", price: 22.00, cat: "tortlar", icon: "fa-cake-candles", color: "bg-yellow-700" },
+      { id: 6, name: "Profiterol Porsiya", price: 5.50, cat: "desertler", icon: "fa-cookie", color: "bg-amber-800" },
+      { id: 7, name: "Tiramisu", price: 6.00, cat: "desertler", icon: "fa-bowl-food", color: "bg-stone-700" },
+      { id: 8, name: "Kappuçino", price: 4.50, cat: "ickiler", icon: "fa-mug-hot", color: "bg-yellow-800" },
+      { id: 9, name: "Americano", price: 3.50, cat: "ickiler", icon: "fa-mug-hot", color: "bg-stone-800" },
+      { id: 10, name: "Təzə Çay", price: 2.00, cat: "ickiler", icon: "fa-glass-water", color: "bg-emerald-800" }
+    ];
+
+    let currentPin = "";
+    let cart = [];
+    let salesHistory = JSON.parse(localStorage.getItem('pos_sales') || '[]');
+
+    // PIN funksiyaları
+    function pressPin(num) {
+      if (currentPin.length < 4) {
+        currentPin += num;
+        updateDots();
+      }
+      if (currentPin.length === 4) {
+        setTimeout(checkPin, 150);
+      }
+    }
+
+    function clearPin() {
+      currentPin = "";
+      updateDots();
+    }
+
+    function updateDots() {
+      const dots = document.querySelectorAll('.pin-dot');
+      dots.forEach((dot, idx) => {
+        if (idx < currentPin.length) {
+          dot.classList.add('bg-amber-400', 'border-amber-400');
+        } else {
+          dot.classList.remove('bg-amber-400', 'border-amber-400');
+        }
+      });
+    }
+
+    function checkPin() {
+      if (currentPin === "1234") {
+        document.getElementById('pinScreen').classList.add('hidden');
+        renderProducts('all');
+      } else {
+        alert("Səhv PIN kod! (Demo kod: 1234)");
+        clearPin();
+      }
+    }
+
+    function logout() {
+      clearPin();
+      document.getElementById('pinScreen').classList.remove('hidden');
+    }
+
+    // Məhsul göstərmək
+    function renderProducts(cat) {
+      const grid = document.getElementById('productGrid');
+      grid.innerHTML = "";
+      const filtered = cat === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.cat === cat);
+
+      filtered.forEach(p => {
+        const card = document.createElement('div');
+        card.className = "bg-slate-950 border border-slate-800 hover:border-amber-500/60 p-3 rounded-2xl flex flex-col justify-between cursor-pointer active:scale-95 transition shadow-sm";
+        card.onclick = () => addToCart(p);
+        card.innerHTML = `
+          <div class="w-10 h-10 rounded-xl ${p.color} flex items-center justify-center text-white mb-2">
+            <i class="fa-solid ${p.icon}"></i>
+          </div>
+          <div>
+            <div class="font-bold text-xs text-slate-100 line-clamp-1">${p.name}</div>
+            <div class="text-amber-400 font-extrabold text-sm mt-1">${p.price.toFixed(2)} ₼</div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function filterCat(cat) {
+      document.querySelectorAll('.cat-btn').forEach(b => {
+        b.classList.remove('bg-amber-500', 'text-slate-950');
+        b.classList.add('bg-slate-800', 'text-slate-300');
+      });
+      event.target.classList.add('bg-amber-500', 'text-slate-950');
+      event.target.classList.remove('bg-slate-800', 'text-slate-300');
+      renderProducts(cat);
+    }
+
+    // Səbət funksiyaları
+    function addToCart(p) {
+      const exist = cart.find(i => i.id === p.id);
+      if (exist) {
+        exist.qty++;
+      } else {
+        cart.push({ ...p, qty: 1 });
+      }
+      renderCart();
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter(i => i.id !== id);
+      }
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      renderCart();
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cartItems');
+      if (cart.length === 0) {
+        container.innerHTML = `<div class="text-center text-slate-500 text-sm mt-20">Səbət boşdur.<br>Məhsul əlavə edin.</div>`;
+        document.getElementById('cartTotal').innerText = "0.00";
+        document.getElementById('cartCount').innerText = "0";
+        return;
+      }
+
+      container.innerHTML = "";
+      let total = 0;
+      let count = 0;
+
+      cart.forEach(item => {
+        total += item.price * item.qty;
+        count += item.qty;
+
+        const row = document.createElement('div');
+        row.className = "flex items-center justify-between p-2.5 rounded-xl bg-slate-900 border border-slate-800/80";
+        row.innerHTML = `
+          <div class="flex-1 pr-2">
+            <div class="text-xs font-bold text-white line-clamp-1">${item.name}</div>
+            <div class="text-[11px] text-amber-400 font-semibold">${(item.price * item.qty).toFixed(2)} ₼</div>
+          </div>
+          <div class="flex items-center gap-1.5 bg-slate-950 px-2 py-1 rounded-lg border border-slate-800">
+            <button onclick="changeQty(${item.id}, -1)" class="w-5 h-5 flex items-center justify-center text-slate-400 hover:text-white font-bold">-</button>
+            <span class="text-xs font-bold px-1">${item.qty}</span>
+            <button onclick="changeQty(${item.id}, 1)" class="w-5 h-5 flex items-center justify-center text-slate-400 hover:text-white font-bold">+</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      document.getElementById('cartTotal').innerText = total.toFixed(2);
+      document.getElementById('cartCount').innerText = count;
+    }
+
+    // Ödəniş
+    function payOrder(type) {
+      if (cart.length === 0) {
+        alert("Səbət boşdur!");
+        return;
+      }
+
+      const total = parseFloat(document.getElementById('cartTotal').innerText);
+      const order = {
+        id: Date.now(),
+        time: new Date().toLocaleTimeString('az-AZ', { hour: '2-digit', minute: '2-digit' }),
+        type: type,
+        total: total,
+        items: [...cart]
+      };
+
+      salesHistory.push(order);
+      localStorage.setItem('pos_sales', JSON.stringify(salesHistory));
+
+      alert(`✅ Ödəniş uğurla tamamlandı!\nNövü: ${type}\nMəbləğ: ${total.toFixed(2)} ₼\n\nKassa qəbzi qeydə alındı.`);
+      
+      cart = [];
+      renderCart();
+      document.getElementById('orderNum').innerText = Math.floor(100 + Math.random() * 900);
+    }
+
+    // Hesabat
+    function toggleReport() {
+      const modal = document.getElementById('reportModal');
+      modal.classList.toggle('hidden');
+
+      if (!modal.classList.contains('hidden')) {
+        let cash = 0, card = 0;
+        salesHistory.forEach(s => {
+          if (s.type === 'Nağd') cash += s.total;
+          if (s.type === 'Kart') card += s.total;
+        });
+
+        document.getElementById('repCount').innerText = salesHistory.length;
+        document.getElementById('repCash').innerText = cash.toFixed(2) + " ₼";
+        document.getElementById('repCard').innerText = card.toFixed(2) + " ₼";
+        document.getElementById('repTotal').innerText = (cash + card).toFixed(2) + " ₼";
+      }
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+  </script>
+</body>
+</html>
