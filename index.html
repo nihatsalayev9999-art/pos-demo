@@ -1,723 +1,1341 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="az">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Mahir Chef POS</title>
-<style>
-:root{
-  --bg:#ffffff;
-  --surface:#f5f6f8;
-  --card:#ffffff;
-  --ink:#111827;
-  --muted:#6b7280;
-  --line:#e5e7eb;
-  --accent:#2563eb;
-  --accent-h:#1d4ed8;
-  --accent-soft:#eff6ff;
-  --topbar:#2563eb;
-  --topbar-ink:#ffffff;
-  --cat:#273142;
-  --cat-ink:#ffffff;
-  --green:#15803d;
-  --green-soft:#dcfce7;
-  --red:#b91c1c;
-  --red-soft:#fee2e2;
-  --amber:#b45309;
-  --amber-soft:#fef3c7;
-}
-html.dark{
-  --bg:#000000;
-  --surface:#000000;
-  --card:#0d0d0d;
-  --ink:#ffffff;
-  --muted:#9ca3af;
-  --line:#222222;
-  --accent:#2563eb;
-  --accent-h:#3b82f6;
-  --accent-soft:#0f172a;
-  --topbar:#000000;
-  --topbar-ink:#ffffff;
-  --cat:#141414;
-  --cat-ink:#ffffff;
-  --green:#22c55e;
-  --green-soft:#052e16;
-  --red:#ef4444;
-  --red-soft:#450a0a;
-  --amber:#f59e0b;
-  --amber-soft:#451a03;
-}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
-html,body{height:100%;background:var(--bg);color:var(--ink);overflow:hidden}
-button,input,select{font:inherit;color:inherit}
-.hidden{display:none!important}
-svg{width:17px;height:17px;display:block;flex-shrink:0}
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Mahir Chef POS</title>
+  <meta name="theme-color" content="#111111" />
+  <style>
+    :root {
+      --bg: #f4f4f2;
+      --surface: #ffffff;
+      --surface-2: #ecece8;
+      --text: #111111;
+      --muted: #666660;
+      --line: #deded8;
+      --accent: #111111;
+      --accent-text: #ffffff;
+      --danger: #b42318;
+      --ok: #157f4b;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+      --radius: 16px;
+    }
 
-/* LOGIN */
-#login{height:100%;display:grid;grid-template-columns:1.25fr .85fr;background:var(--bg);position:relative}
-.login-theme-btn{
-  position:absolute;top:16px;right:16px;z-index:5;
-  display:flex;align-items:center;gap:6px;
-  height:36px;padding:0 12px;border:1px solid var(--line);
-  border-radius:8px;background:var(--card);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;
-}
-.login-brand{
-  background:var(--bg);border-right:1px solid var(--line);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center;
-}
-.login-logo{width:240px;height:240px;object-fit:contain;border-radius:50%;margin-bottom:18px}
-.login-fallback{
-  width:180px;height:180px;border-radius:50%;border:2px solid var(--line);
-  display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:700;color:var(--ink);margin-bottom:18px;
-}
-.login-brand h1{font-size:32px;font-weight:700;letter-spacing:-.3px}
-.login-brand p{font-size:14px;color:var(--muted);margin-top:6px}
-.login-pin{display:flex;align-items:center;justify-content:center;padding:24px;background:var(--surface)}
-.pin-box{width:100%;max-width:300px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px}
-.pin-title{text-align:center;font-size:15px;font-weight:600;margin-bottom:16px}
-.pin-dots{display:flex;justify-content:center;gap:14px;margin-bottom:10px}
-.pin-dot{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--muted)}
-.pin-dot.fill{background:var(--accent);border-color:var(--accent)}
-.pin-err{height:18px;text-align:center;font-size:12px;color:var(--red);font-weight:600;margin-bottom:10px}
-.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.numpad button{
-  height:52px;border:none;border-radius:8px;background:var(--accent);color:#fff;
-  font-size:19px;font-weight:600;cursor:pointer;
-}
-.numpad button:active{background:var(--accent-h)}
-.numpad button.act{background:var(--surface);color:var(--ink);border:1px solid var(--line);font-size:14px}
-.pin-hint{text-align:center;font-size:11px;color:var(--muted);margin-top:14px}
+    [data-theme="dark"] {
+      --bg: #0c0c0d;
+      --surface: #151517;
+      --surface-2: #202024;
+      --text: #f5f5f2;
+      --muted: #a0a098;
+      --line: #2b2b30;
+      --accent: #f5f5f2;
+      --accent-text: #111111;
+      --danger: #ef6155;
+      --ok: #3cc682;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
 
-/* SHELL */
-#app{height:100%;display:flex;flex-direction:column;background:var(--surface)}
-.topbar{
-  height:54px;background:var(--topbar);color:var(--topbar-ink);
-  border-bottom:1px solid var(--line);
-  padding:0 12px;display:flex;align-items:center;gap:6px;flex-shrink:0;
-}
-.tb-brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin-right:auto;white-space:nowrap}
-.tb-brand img{width:28px;height:28px;border-radius:50%;object-fit:cover}
-.tb-btn{
-  display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;
-  border:1px solid rgba(255,255,255,.22);border-radius:6px;
-  background:transparent;color:var(--topbar-ink);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;
-}
-html.dark .tb-btn{border-color:var(--line)}
-.tb-btn:hover,.tb-btn.active{background:rgba(255,255,255,.16)}
-html.dark .tb-btn:hover,html.dark .tb-btn.active{background:#1a1a1a}
-.tb-btn.primary{background:#fff;color:#1d4ed8;border-color:#fff}
-html.dark .tb-btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
-.tb-icon{width:36px;padding:0;justify-content:center;position:relative}
-.badge{
-  position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;border-radius:9px;
-  background:#dc2626;color:#fff;font-size:10px;font-weight:700;
-  display:flex;align-items:center;justify-content:center;padding:0 4px;
-}
-.view{flex:1;overflow:auto;min-height:0;background:var(--surface)}
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
 
-/* ZAL */
-.page-wrap{padding:20px;max-width:1200px;margin:0 auto}
-.page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.page-head h2{font-size:19px;font-weight:700}
-.status-chip{display:inline-block;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:600;margin-left:8px}
-.chip-open{background:var(--green-soft);color:var(--green)}
-.chip-closed{background:var(--red-soft);color:var(--red)}
-.zal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
-.table-card{
-  background:var(--card);border:1px solid var(--line);
-  border-top:5px solid var(--accent);border-bottom:5px solid var(--accent);
-  border-radius:10px;padding:24px 12px;text-align:center;cursor:pointer;
-}
-.table-card:hover{border-color:var(--accent)}
-.table-card.busy{border-top-color:var(--amber);border-bottom-color:var(--amber)}
-.t-name{font-size:15px;font-weight:600;margin-bottom:6px}
-.t-sum{font-size:19px;font-weight:700}
-.t-meta{font-size:11px;color:var(--muted);margin-top:6px}
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; border: 0; background: none; }
+    .hidden { display: none !important; }
 
-/* SELL */
-.sell-layout{height:100%;display:grid;grid-template-columns:360px 1fr;overflow:hidden}
-.cart-pane{background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-.cart-head{padding:11px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:14px}
-.cart-cols{display:grid;grid-template-columns:1fr 68px 72px;font-size:11px;font-weight:600;color:var(--muted);padding:8px 14px;border-bottom:1px solid var(--line)}
-.cart-items{flex:1;overflow:auto;padding:4px 10px}
-.ci{display:grid;grid-template-columns:1fr 80px 68px;align-items:center;gap:6px;padding:9px 4px;border-bottom:1px solid var(--line)}
-.ci-name{font-size:13px;font-weight:600}
-.ci-sub{font-size:11px;color:var(--muted)}
-.qty-box{display:flex;align-items:center;gap:4px}
-.qty-box button{width:26px;height:26px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink);font-weight:700;cursor:pointer}
-.qty-box span{min-width:20px;text-align:center;font-size:13px;font-weight:600}
-.ci-sum{text-align:right;font-size:13px;font-weight:700}
-.cart-foot{border-top:1px solid var(--line);padding:12px 14px;background:var(--card)}
-.total-row{display:flex;justify-content:space-between;font-size:18px;font-weight:700;margin-bottom:10px}
-.btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-.btn{height:40px;padding:0 14px;border:1px solid transparent;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer}
-.btn-primary{background:var(--accent);color:#fff}
-.btn-primary:hover{background:var(--accent-h)}
-.btn-cash{background:var(--green);color:#fff}
-.btn-card{background:var(--accent);color:#fff}
-.btn-cancel{background:var(--red-soft);color:var(--red);border-color:var(--red-soft)}
-.btn-plain{background:var(--card);color:var(--ink);border-color:var(--line)}
-.btn-plain:hover{background:var(--surface)}
+    /* LOGIN */
+    .login-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: min(100%, 400px);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .brand-logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      object-fit: cover;
+      background: #000;
+      margin: 0 auto 12px;
+      display: block;
+    }
+    .brand-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 22px 0 18px;
+    }
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--muted);
+      transition: 0.15s;
+    }
+    .pin-dot.filled {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: scale(1.08);
+    }
+    .pin-msg { min-height: 18px; font-size: 13px; color: var(--danger); margin-bottom: 10px; }
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .num-btn {
+      height: 56px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      font-size: 20px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .num-btn:active { transform: scale(0.97); }
+    .num-btn.primary { background: var(--accent); color: var(--accent-text); }
+    .hint {
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
 
-.menu-pane{display:flex;flex-direction:column;padding:14px;overflow:hidden;min-height:0;background:var(--surface)}
-.cat-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:12px;flex-shrink:0}
-.cat-btn{
-  border:1px solid var(--cat);border-radius:7px;padding:14px 8px;
-  background:var(--cat);color:var(--cat-ink);font-size:13px;font-weight:600;cursor:pointer;text-align:center;
-}
-html.dark .cat-btn{border-color:var(--line)}
-.cat-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
-.prod-grid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-content:start}
-.prod-card{
-  background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 12px;
-  cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;min-height:88px;
-}
-.prod-card:hover{border-color:var(--accent)}
-.p-name{font-size:13px;font-weight:600;line-height:1.3}
-.p-meta{font-size:11px;color:var(--muted);margin-top:4px}
-.p-price{font-size:15px;font-weight:700;margin-top:8px}
+    /* APP SHELL */
+    .app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .top-left, .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mini-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #000;
+    }
+    .app-name { font-weight: 800; font-size: 15px; line-height: 1.1; }
+    .app-role { font-size: 11px; color: var(--muted); }
+    .pill-tabs {
+      display: flex;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+    .tab-btn {
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+    .icon-btn {
+      position: relative;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .icon-btn:active { transform: scale(0.98); }
+    .badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+    .branch-select {
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      padding: 0 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
 
-/* CHECKS & OWNER */
-.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}
-.tab{height:36px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--muted);font-size:13px;font-weight:600;cursor:pointer}
-.tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
-.list{display:flex;flex-direction:column;gap:8px}
-.row-card{
-  background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;
-  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;cursor:pointer;
-}
-.row-card:hover{border-color:var(--accent)}
-.pill{display:inline-block;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:600;margin-left:6px}
-.pill-open{background:var(--amber-soft);color:var(--amber)}
-.pill-paid{background:var(--green-soft);color:var(--green)}
-.pill-ref{background:var(--red-soft);color:var(--red)}
-.pill-type{background:var(--accent-soft);color:var(--accent)}
+    /* MAIN */
+    .main {
+      flex: 1;
+      padding: 14px;
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+    }
 
-.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
-.kpi small{font-size:12px;color:var(--muted);display:block}
-.kpi strong{font-size:22px;font-weight:700;display:block;margin-top:4px}
-.kpi span{font-size:11px;font-weight:600;display:block;margin-top:4px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:12px}
-.panel h3{font-size:14px;font-weight:700;margin-bottom:12px}
-.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
-.form-row input,.form-row select{height:40px;padding:0 12px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
-.simple-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;gap:10px}
-.simple-row:last-child{border-bottom:none}
+    /* POS WORKSPACE (DISTINCT LAYOUT: TOP SERVICE BAR + CATALOG + RIGHT SLIP) */
+    .pos-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 14px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .service-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .chip {
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .input {
+      width: 100%;
+      height: 40px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      padding: 0 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    .input:focus { border-color: var(--accent); }
+    .cats {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+    .prod-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .prod-card {
+      text-align: left;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: 0.12s;
+    }
+    .prod-card:hover { border-color: var(--accent); }
+    .prod-card:active { transform: scale(0.98); }
+    .prod-cat { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .prod-name { font-size: 14px; font-weight: 700; line-height: 1.25; }
+    .prod-price { margin-top: auto; font-size: 14px; font-weight: 800; }
 
-/* DRAWER & MODAL */
-.drawer{position:fixed;top:54px;right:0;bottom:0;width:330px;max-width:100%;background:var(--card);border-left:1px solid var(--line);display:flex;flex-direction:column;z-index:40}
-.drawer-head{padding:12px 14px;background:var(--topbar);color:var(--topbar-ink);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px}
-.drawer-body{flex:1;overflow:auto;padding:12px}
-.notif{border:1px solid var(--line);border-radius:7px;padding:10px;margin-bottom:8px;font-size:13px;background:var(--bg)}
-.notif.new{border-left:3px solid var(--accent)}
+    /* RIGHT SLIP */
+    .slip {
+      position: sticky;
+      top: 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .slip-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed var(--line);
+      padding-bottom: 10px;
+    }
+    .slip-title { font-size: 16px; font-weight: 800; }
+    .slip-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .slip-items {
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .slip-empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 28px 10px;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+    }
+    .line-item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 10px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      align-items: center;
+      background: var(--bg);
+    }
+    .line-name { font-size: 13px; font-weight: 700; }
+    .line-sub { font-size: 11px; color: var(--muted); }
+    .qty-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-weight: 800;
+    }
+    .line-total { font-size: 13px; font-weight: 800; min-width: 58px; text-align: right; }
+    .pay-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .total-box {
+      border-top: 1px dashed var(--line);
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .total-val { font-size: 24px; font-weight: 900; letter-spacing: -0.02em; }
+    .btn {
+      height: 44px;
+      border-radius: 12px;
+      padding: 0 14px;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .btn.danger { color: var(--danger); border-color: var(--danger); }
+    .btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
 
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:60}
-.modal{background:var(--card);border:1px solid var(--line);border-radius:10px;width:100%;max-width:460px;overflow:hidden}
-.modal-head{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px}
-.modal-body{padding:16px;max-height:70vh;overflow:auto}
-.modal-foot{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-.sale-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.choice-btn{height:76px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:15px;font-weight:600;cursor:pointer}
-.choice-btn:hover{border-color:var(--accent)}
-.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:7px;font-size:13px;font-weight:600;z-index:90}
-html.dark .toast{background:#ffffff;color:#000000}
+    /* LISTS / TABLES */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 24px; font-weight: 900; margin-top: 4px; letter-spacing: -0.02em; }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 14px;
+    }
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .row-card {
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 12px;
+      background: var(--bg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .row-title { font-size: 14px; font-weight: 700; }
+    .row-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .status-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .status-pill.ok { color: var(--ok); border-color: var(--ok); }
+    .status-pill.danger { color: var(--danger); border-color: var(--danger); }
 
-@media(max-width:860px){
-  #login{grid-template-columns:1fr;overflow:auto}
-  .login-brand{border-right:none;border-bottom:1px solid var(--line);padding:24px 16px}
-  .login-logo,.login-fallback{width:120px;height:120px;margin-bottom:10px}
-  .login-brand h1{font-size:24px}
-  .sell-layout{grid-template-columns:1fr;grid-template-rows:1fr 46%}
-  .cart-pane{order:2;border-right:none;border-top:1px solid var(--line)}
-  .menu-pane{order:1}
-  .tb-brand span{display:none}
-  .tb-btn{padding:0 9px;font-size:12px}
-}
-@media print{
-  body *{visibility:hidden}
-  #printArea,#printArea *{visibility:visible}
-  #printArea{position:fixed;left:0;top:0;width:100%;padding:12px;color:#000;background:#fff;font-family:monospace}
-}
-</style>
+    /* MODAL / DRAWER */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.48);
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+    .modal {
+      width: min(100%, 480px);
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .modal-title { font-size: 17px; font-weight: 800; }
+    .form-grid { display: grid; gap: 10px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+
+    /* PRINT AREA */
+    #print-area { display: none; }
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area {
+        display: block !important;
+        position: fixed;
+        inset: 0;
+        background: #fff;
+        color: #000;
+        padding: 12px;
+        width: 80mm;
+        font-family: monospace;
+        font-size: 12px;
+      }
+      .p-center { text-align: center; }
+      .p-line { border-top: 1px dashed #000; margin: 8px 0; }
+      .p-row { display: flex; justify-content: space-between; gap: 8px; margin: 3px 0; }
+    }
+
+    @media (max-width: 960px) {
+      .pos-grid, .two-col { grid-template-columns: 1fr; }
+      .slip { position: static; }
+      .prod-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
 </head>
 <body>
+  <!-- LOGIN -->
+  <section id="login-screen" class="login-wrap">
+    <div class="login-card">
+      <img src="logo.png" alt="Mahir Chef" class="brand-logo" onerror="this.style.display='none'" />
+      <div class="brand-title">Mahir Chef POS</div>
+      <div class="brand-sub">Kassa və İdarəetmə Sistemi</div>
 
-<section id="login">
-  <button class="login-theme-btn" onclick="toggleTheme()" id="loginThemeBtn"></button>
-  <div class="login-brand">
-    <img id="loginLogo" class="login-logo" src="logo.png" alt="Mahir Chef" onerror="logoFallback(this)">
-    <div id="loginLogoFb" class="login-fallback hidden">MC</div>
-    <h1>Mahir Chef</h1>
-    <p>POS Kassa Sistemi</p>
-  </div>
-  <div class="login-pin">
-    <div class="pin-box">
-      <div class="pin-title">PIN kodu daxil edin</div>
-      <div class="pin-dots" id="pinDots">
-        <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+      <div class="pin-dots" id="pin-dots">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
       </div>
-      <div class="pin-err" id="pinErr"></div>
-      <div class="numpad" id="numpad"></div>
-      <div class="pin-hint">Kassir: 1234 &nbsp;|&nbsp; Sahibkar: 9999</div>
-    </div>
-  </div>
-</section>
+      <div class="pin-msg" id="pin-msg"></div>
 
-<section id="app" class="hidden">
-  <header class="topbar">
-    <div class="tb-brand">
-      <img src="logo.png" alt="MC" onerror="this.style.display='none'">
-      <span>Mahir Chef</span>
-    </div>
-    <button class="tb-btn primary" onclick="openNewSaleModal()">+ Yeni satış</button>
-    <button class="tb-btn" id="navZal" onclick="setView('zal')">Zal</button>
-    <button class="tb-btn" id="navChecks" onclick="setView('checks')">Çeklər</button>
-    <button class="tb-btn hidden" id="navOwner" onclick="setView('owner')">Sahibkar</button>
-    <button class="tb-btn tb-icon" onclick="toggleDrawer()" aria-label="Bildirişlər">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-      <span class="badge hidden" id="notifBadge">0</span>
-    </button>
-    <button class="tb-btn tb-icon" onclick="toggleTheme()" id="topThemeBtn" aria-label="Tema"></button>
-    <button class="tb-btn" onclick="logout()">Çıxış</button>
-  </header>
-  <main class="view" id="view"></main>
-</section>
-
-<aside id="drawer" class="drawer hidden">
-  <div class="drawer-head">
-    <span>Bildirişlər</span>
-    <button class="tb-btn" style="height:30px;padding:0 9px" onclick="toggleDrawer()">Bağla</button>
-  </div>
-  <div class="drawer-body" id="notifList"></div>
-  <div style="padding:10px;border-top:1px solid var(--line)">
-    <button class="btn btn-primary" style="width:100%" onclick="simOnlineOrder()">+ Sınaq onlayn sifariş</button>
-  </div>
-</aside>
-
-<div id="modalBg" class="modal-bg hidden" onclick="if(event.target===this)closeModal()">
-  <div class="modal">
-    <div class="modal-head">
-      <span id="modalTitle"></span>
-      <button class="btn btn-plain" style="height:30px;padding:0 10px" onclick="closeModal()">Bağla</button>
-    </div>
-    <div class="modal-body" id="modalBody"></div>
-    <div class="modal-foot" id="modalFoot"></div>
-  </div>
-</div>
-
-<div id="printArea" class="hidden"></div>
-<div id="toast" class="toast hidden"></div>
-
-<script>
-const KEY = 'mahir_chef_pos_v3';
-const THEME_KEY = 'mahir_chef_pos_theme';
-const CATS = ['Tortlar','Paxlavalar','Desertlər','Quru şirniyyatlar','Mayalı məhsullar','Kruassanlar','İçkilər'];
-const DEFAULT_PRODUCTS = [
-  {id:'p1',cat:'Tortlar',name:'Şokoladlı tort (1 kq)',price:28},
-  {id:'p2',cat:'Tortlar',name:'Ballı tort (1 kq)',price:24},
-  {id:'p3',cat:'Tortlar',name:'Meyvəli krem tort (1 kq)',price:26},
-  {id:'p4',cat:'Tortlar',name:'Napoleon (dilim)',price:4.5},
-  {id:'p5',cat:'Paxlavalar',name:'Bakı paxlavası (Standart)',price:22},
-  {id:'p6',cat:'Paxlavalar',name:'Bakı paxlavası (Premium)',price:32},
-  {id:'p7',cat:'Paxlavalar',name:'Fıstıqlı paxlava (Tepsi)',price:68},
-  {id:'p8',cat:'Desertlər',name:'San Sebastian cheesecake',price:5.4},
-  {id:'p9',cat:'Desertlər',name:'Tiramisu',price:5.8},
-  {id:'p10',cat:'Desertlər',name:'Profiterol',price:4.9},
-  {id:'p11',cat:'Quru şirniyyatlar',name:'Badambura (ədəd)',price:2.2},
-  {id:'p12',cat:'Quru şirniyyatlar',name:'Şəkərbura (ədəd)',price:2.5},
-  {id:'p13',cat:'Mayalı məhsullar',name:'Kətə (ədəd)',price:3.0},
-  {id:'p14',cat:'Kruassanlar',name:'Klassik kruassan',price:3.2},
-  {id:'p15',cat:'Kruassanlar',name:'Şokoladlı kruassan',price:3.8},
-  {id:'p16',cat:'İçkilər',name:'Americano',price:3.5},
-  {id:'p17',cat:'İçkilər',name:'Cappuccino',price:4.2},
-  {id:'p18',cat:'İçkilər',name:'Çaynik çay',price:4.0}
-];
-
-const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
-const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>';
-
-function applyTheme(t){
-  document.documentElement.classList.toggle('dark', t==='dark');
-  localStorage.setItem(THEME_KEY, t);
-  const lb = document.getElementById('loginThemeBtn');
-  const tb = document.getElementById('topThemeBtn');
-  if(lb) lb.innerHTML = (t==='dark' ? SUN+' Ağ tema' : MOON+' Qara tema');
-  if(tb) tb.innerHTML = (t==='dark' ? SUN : MOON);
-}
-function toggleTheme(){
-  applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
-}
-
-function loadState(){
-  const raw = localStorage.getItem(KEY);
-  if(raw){ try { return JSON.parse(raw); } catch(e){} }
-  return {
-    cashierPin:'1234', ownerPin:'9999', kassaOpen:true, nextNo:1001,
-    tables:[1,2,3,4,5].map(i=>({id:'t'+i,name:'Masa '+i})),
-    products:DEFAULT_PRODUCTS, checks:[],
-    notifications:[{id:'n1',text:'Sistem hazırdır. Onlayn sifarişlər burada səsli görünəcək.',time:nowStr(),unread:true}]
-  };
-}
-let S = loadState(), role = null, pinBuf = '', currentView = 'zal', activeCheckId = null, activeCat = CATS[0], checkTab = 'open';
-function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
-function nowStr(){ return new Date().toLocaleTimeString('az-AZ',{hour:'2-digit',minute:'2-digit'}); }
-function dayKey(d){ return new Date(d).toISOString().slice(0,10); }
-function money(n){ return (Number(n)||0).toFixed(2)+' ₼'; }
-function toast(msg){
-  const el=document.getElementById('toast'); el.textContent=msg; el.classList.remove('hidden');
-  clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.add('hidden'),2200);
-}
-function beep(){
-  try{
-    const ctx=new (window.AudioContext||window.webkitAudioContext)();
-    const o=ctx.createOscillator(), g=ctx.createGain();
-    o.type='sine'; o.frequency.value=880; g.gain.value=0.1;
-    o.connect(g); g.connect(ctx.destination);
-    o.start(); setTimeout(()=>{o.frequency.value=1174;},120);
-    setTimeout(()=>{o.stop();ctx.close();},300);
-  }catch(e){}
-}
-function logoFallback(img){
-  if(img.dataset.tried!=='jpg'){ img.dataset.tried='jpg'; img.src='logo.jpg'; return; }
-  img.classList.add('hidden');
-  document.getElementById('loginLogoFb').classList.remove('hidden');
-}
-
-function initNumpad(){
-  const keys=['1','2','3','4','5','6','7','8','9','C','0','Sil'];
-  document.getElementById('numpad').innerHTML=keys.map(k=>`<button class="${isNaN(k)?'act':''}" onclick="tapPin('${k}')">${k}</button>`).join('');
-}
-function tapPin(k){
-  document.getElementById('pinErr').textContent='';
-  if(k==='C') pinBuf='';
-  else if(k==='Sil') pinBuf=pinBuf.slice(0,-1);
-  else if(pinBuf.length<4) pinBuf+=k;
-  renderDots();
-  if(pinBuf.length===4) setTimeout(checkPin,110);
-}
-function renderDots(){
-  [...document.querySelectorAll('#pinDots .pin-dot')].forEach((d,i)=>d.classList.toggle('fill',i<pinBuf.length));
-}
-function checkPin(){
-  if(pinBuf===S.ownerPin){ role='owner'; enterApp('owner'); }
-  else if(pinBuf===S.cashierPin){ role='cashier'; enterApp('zal'); }
-  else document.getElementById('pinErr').textContent='Yanlış PIN kod';
-  pinBuf=''; renderDots();
-}
-function enterApp(view){
-  document.getElementById('login').classList.add('hidden');
-  document.getElementById('app').classList.remove('hidden');
-  document.getElementById('navOwner').classList.toggle('hidden', role!=='owner');
-  updateNotifBadge(); setView(view);
-}
-function logout(){
-  role=null; activeCheckId=null;
-  document.getElementById('drawer').classList.add('hidden');
-  document.getElementById('app').classList.add('hidden');
-  document.getElementById('login').classList.remove('hidden');
-}
-function setView(v){
-  currentView=v;
-  ['navZal','navChecks','navOwner'].forEach(id=>document.getElementById(id).classList.remove('active'));
-  if(v==='zal') document.getElementById('navZal').classList.add('active');
-  if(v==='checks') document.getElementById('navChecks').classList.add('active');
-  if(v==='owner') document.getElementById('navOwner').classList.add('active');
-  if(v==='zal') renderZal();
-  if(v==='sell') renderSell();
-  if(v==='checks') renderChecks();
-  if(v==='owner') renderOwner();
-}
-
-function checkTotal(c){ return c.items.reduce((s,i)=>s+i.price*i.qty,0); }
-function getActiveCheck(){ return S.checks.find(x=>x.id===activeCheckId); }
-
-function openTableCheck(tableId){
-  if(!S.kassaOpen && role!=='owner'){ toast('Kassa bağlıdır'); return; }
-  let c=S.checks.find(x=>x.status==='open' && x.tableId===tableId);
-  if(!c){
-    const t=S.tables.find(x=>x.id===tableId);
-    c={id:'c'+Date.now(),no:S.nextNo++,type:'Masa',tableId,label:t.name,items:[],status:'open',payMethod:null,
-      openedAt:new Date().toISOString(),closedAt:null,by:role==='owner'?'Mahir Şef':'Kassir',
-      history:[nowStr()+' — Çek açıldı ('+t.name+')']};
-    S.checks.unshift(c); save();
-  }
-  activeCheckId=c.id; setView('sell');
-}
-function startDirectSale(type){
-  if(!S.kassaOpen && role!=='owner'){ toast('Kassa bağlıdır'); return; }
-  const c={id:'c'+Date.now(),no:S.nextNo++,type,tableId:null,label:type,items:[],status:'open',payMethod:null,
-    openedAt:new Date().toISOString(),closedAt:null,by:role==='owner'?'Mahir Şef':'Kassir',
-    history:[nowStr()+' — Çek açıldı ('+type+')']};
-  S.checks.unshift(c); save(); closeModal(); activeCheckId=c.id; setView('sell');
-}
-function openNewSaleModal(){
-  showModal('Satış üsulu',
-    `<div class="sale-choice">
-      <button class="choice-btn" onclick="startDirectSale('Çatdırılma')">Çatdırılma</button>
-      <button class="choice-btn" onclick="startDirectSale('Gəl götür')">Gəl götür</button>
-    </div>`,
-    `<button class="btn btn-plain" onclick="closeModal()">Ləğv et</button>`);
-}
-function addTable(){
-  const n=S.tables.length+1;
-  S.tables.push({id:'t'+Date.now(),name:'Masa '+n}); save(); renderZal(); toast('Masa '+n+' əlavə edildi');
-}
-function renderZal(){
-  document.getElementById('view').innerHTML=`<div class="page-wrap">
-    <div class="page-head">
-      <div>
-        <h2 style="display:inline">Zal</h2>
-        <span class="status-chip ${S.kassaOpen?'chip-open':'chip-closed'}">${S.kassaOpen?'Kassa açıqdır':'Kassa bağlıdır'}</span>
+      <div class="numpad" id="numpad">
+        <button class="num-btn" data-key="1">1</button>
+        <button class="num-btn" data-key="2">2</button>
+        <button class="num-btn" data-key="3">3</button>
+        <button class="num-btn" data-key="4">4</button>
+        <button class="num-btn" data-key="5">5</button>
+        <button class="num-btn" data-key="6">6</button>
+        <button class="num-btn" data-key="7">7</button>
+        <button class="num-btn" data-key="8">8</button>
+        <button class="num-btn" data-key="9">9</button>
+        <button class="num-btn" data-key="clear">Sil</button>
+        <button class="num-btn" data-key="0">0</button>
+        <button class="num-btn primary" data-key="enter">OK</button>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-plain" onclick="addTable()">+ Yeni masa</button>
-        <button class="btn btn-primary" onclick="openNewSaleModal()">+ Çatdırılma / Gəl götür</button>
+
+      <div class="hint">
+        <span>Kassir PIN: <b>1234</b></span>
+        <span>Sahibkar PIN: <b>9999</b></span>
       </div>
     </div>
-    <div class="zal-grid">${S.tables.map(t=>{
-      const c=S.checks.find(x=>x.status==='open'&&x.tableId===t.id);
-      const sum=c?checkTotal(c):0;
-      const cnt=c?c.items.reduce((a,b)=>a+b.qty,0):0;
-      return `<div class="table-card ${c?'busy':''}" onclick="openTableCheck('${t.id}')">
-        <div class="t-name">${t.name}</div>
-        <div class="t-sum">${money(sum)}</div>
-        <div class="t-meta">${c?'Çek #'+c.no+' · '+cnt+' məhsul':'Boş'}</div>
-      </div>`;
-    }).join('')}</div>
-  </div>`;
-}
+  </section>
 
-function addItem(pid){
-  const c=getActiveCheck(); if(!c||c.status!=='open') return;
-  const p=S.products.find(x=>x.id===pid); if(!p) return;
-  const ex=c.items.find(i=>i.id===pid);
-  if(ex) ex.qty++; else c.items.push({id:p.id,name:p.name,price:p.price,qty:1});
-  save(); renderSell();
-}
-function chQty(pid,d){
-  const c=getActiveCheck(); if(!c) return;
-  const ex=c.items.find(i=>i.id===pid); if(!ex) return;
-  ex.qty+=d; if(ex.qty<=0) c.items=c.items.filter(i=>i.id!==pid);
-  save(); renderSell();
-}
-function payCheck(method){
-  const c=getActiveCheck(); if(!c||!c.items.length){ toast('Səbət boşdur'); return; }
-  c.status='paid'; c.payMethod=method; c.closedAt=new Date().toISOString();
-  c.history.push(nowStr()+' — Ödənildi ('+method+': '+money(checkTotal(c))+')');
-  save(); toast('Ödəniş tamamlandı: '+method); setView('zal');
-}
-function cancelCheck(){
-  const c=getActiveCheck(); if(!c) return;
-  S.checks=S.checks.filter(x=>x.id!==c.id); activeCheckId=null; save(); toast('Çek ləğv edildi'); setView('zal');
-}
-function renderSell(){
-  const c=getActiveCheck(); if(!c){ setView('zal'); return; }
-  const prods=S.products.filter(p=>p.cat===activeCat);
-  document.getElementById('view').innerHTML=`<div class="sell-layout">
-    <div class="cart-pane">
-      <div class="cart-head">
-        <strong>#${c.no} · ${c.label}</strong>
-        <button class="btn btn-plain" style="height:30px;padding:0 10px;font-size:12px" onclick="setView('zal')">Geri</button>
-      </div>
-      <div class="cart-cols"><span>MƏHSUL</span><span style="text-align:center">SAY</span><span style="text-align:right">CƏM</span></div>
-      <div class="cart-items">${c.items.length?c.items.map(i=>`
-        <div class="ci">
-          <div><div class="ci-name">${i.name}</div><div class="ci-sub">${money(i.price)}</div></div>
-          <div class="qty-box">
-            <button onclick="chQty('${i.id}',-1)">-</button>
-            <span>${i.qty}</span>
-            <button onclick="chQty('${i.id}',1)">+</button>
-          </div>
-          <div class="ci-sum">${money(i.price*i.qty)}</div>
-        </div>`).join(''):`<div style="padding:28px;text-align:center;color:var(--muted);font-size:13px">Məhsul seçin</div>`}
-      </div>
-      <div class="cart-foot">
-        <div class="total-row"><span>Cəm</span><span>${money(checkTotal(c))}</span></div>
-        <div class="btn-grid">
-          <button class="btn btn-cash" onclick="payCheck('Nağd')">Nağd</button>
-          <button class="btn btn-card" onclick="payCheck('Kart')">Kart</button>
-        </div>
-        <div class="btn-grid" style="margin-bottom:0">
-          <button class="btn btn-cancel" onclick="cancelCheck()">Çeki ləğv et</button>
-          <button class="btn btn-plain" onclick="setView('zal')">Saxla</button>
-        </div>
-      </div>
-    </div>
-    <div class="menu-pane">
-      <div class="cat-row">${CATS.map(cat=>`<button class="cat-btn ${cat===activeCat?'active':''}" onclick="activeCat='${cat}';renderSell()">${cat}</button>`).join('')}</div>
-      <div class="prod-grid">${prods.map(p=>`
-        <div class="prod-card" onclick="addItem('${p.id}')">
-          <div><div class="p-name">${p.name}</div><div class="p-meta">${p.cat}</div></div>
-          <div class="p-price">${money(p.price)}</div>
-        </div>`).join('')||`<div style="color:var(--muted);font-size:13px">Məhsul yoxdur</div>`}
-      </div>
-    </div>
-  </div>`;
-}
-
-function renderChecks(){
-  let list=S.checks;
-  if(checkTab==='open') list=list.filter(x=>x.status==='open');
-  if(checkTab==='archive') list=list.filter(x=>x.status!=='open');
-  if(checkTab==='offline') list=list.filter(x=>x.offline);
-  document.getElementById('view').innerHTML=`<div class="page-wrap">
-    <div class="page-head"><h2>Çeklər</h2></div>
-    <div class="tabs">
-      <button class="tab ${checkTab==='open'?'active':''}" onclick="checkTab='open';renderChecks()">Açıq</button>
-      <button class="tab ${checkTab==='archive'?'active':''}" onclick="checkTab='archive';renderChecks()">Arxiv</button>
-      <button class="tab ${checkTab==='offline'?'active':''}" onclick="checkTab='offline';renderChecks()">Offline arxiv</button>
-    </div>
-    <div class="list">${list.length?list.map(c=>`
-      <div class="row-card" onclick="openCheckDetail('${c.id}')">
+  <!-- APP -->
+  <section id="app-screen" class="app hidden">
+    <header class="topbar">
+      <div class="top-left">
+        <img src="logo.png" alt="Mahir Chef" class="mini-logo" onerror="this.style.display='none'" />
         <div>
-          <strong>#${c.no} · ${c.label}</strong>
-          <span class="pill pill-type">${c.type}</span>
-          <span class="pill ${c.status==='open'?'pill-open':c.status==='paid'?'pill-paid':'pill-ref'}">${c.status==='open'?'Açıq':c.status==='paid'?'Bağlandı':'Qaytarıldı'}</span>
-          <div style="font-size:12px;color:var(--muted);margin-top:4px">${c.by} · ${new Date(c.openedAt).toLocaleString('az-AZ')}</div>
+          <div class="app-name">Mahir Chef</div>
+          <div class="app-role" id="role-label">Kassir</div>
         </div>
-        <strong style="font-size:16px">${money(checkTotal(c))}</strong>
-      </div>`).join(''):`<div class="panel" style="text-align:center;color:var(--muted)">Çek tapılmadı</div>`}
-    </div>
-  </div>`;
-}
-function openCheckDetail(id){
-  const c=S.checks.find(x=>x.id===id); if(!c) return;
-  showModal('Çek #'+c.no,
-    `<div style="margin-bottom:10px;font-size:13px;color:var(--muted)">${c.label} · ${c.by} · Ödəniş: <b>${c.payMethod||'Gözləyir'}</b></div>
-    ${c.items.map(i=>`<div class="simple-row"><span>${i.name} × ${i.qty}</span><b>${money(i.price*i.qty)}</b></div>`).join('')}
-    <div class="simple-row" style="font-size:15px"><b>Yekun</b><b>${money(checkTotal(c))}</b></div>
-    <div style="margin-top:12px;font-size:12px;color:var(--muted)"><b>Tarixçə</b><br>${(c.history||[]).join('<br>')}</div>`,
-    `${c.status==='open'?`<button class="btn btn-primary" onclick="closeModal();activeCheckId='${c.id}';setView('sell')">Davam et</button>`:''}
-     ${c.status==='paid'?`<button class="btn btn-cancel" onclick="refundCheck('${c.id}')">Çeki qaytar</button>`:''}
-     <button class="btn btn-plain" onclick="printCheck('${c.id}')">Çap et</button>
-     <button class="btn btn-plain" onclick="closeModal()">Bağla</button>`);
-}
-function refundCheck(id){
-  const c=S.checks.find(x=>x.id===id); if(!c) return;
-  c.status='refunded'; c.history.push(nowStr()+' — Çek qaytarıldı ('+(role==='owner'?'Mahir Şef':'Kassir')+')');
-  save(); closeModal(); renderChecks(); toast('Çek qaytarıldı');
-}
-function printCheck(id){
-  const c=S.checks.find(x=>x.id===id); if(!c) return;
-  const pa=document.getElementById('printArea');
-  pa.innerHTML=`<h3>MAHİR CHEF</h3><p>Çek #${c.no} · ${c.label}</p><p>${new Date(c.openedAt).toLocaleString('az-AZ')}</p><hr>
-    ${c.items.map(i=>`<p>${i.name} x${i.qty} — ${money(i.price*i.qty)}</p>`).join('')}
-    <hr><h4>YEKUN: ${money(checkTotal(c))} (${c.payMethod||'Açıq'})</h4>`;
-  pa.classList.remove('hidden'); window.print(); pa.classList.add('hidden');
-}
 
-function renderOwner(){
-  if(role!=='owner'){ setView('zal'); return; }
-  const paid=S.checks.filter(x=>x.status==='paid');
-  const today=dayKey(Date.now()), yest=dayKey(Date.now()-86400000);
-  const weekAgo=Date.now()-7*86400000, monthAgo=Date.now()-30*86400000;
-  const sumOf=arr=>arr.reduce((s,c)=>s+checkTotal(c),0);
-  const tList=paid.filter(c=>dayKey(c.closedAt||c.openedAt)===today);
-  const yList=paid.filter(c=>dayKey(c.closedAt||c.openedAt)===yest);
-  const tSum=sumOf(tList), ySum=sumOf(yList);
-  const wSum=sumOf(paid.filter(c=>new Date(c.closedAt||c.openedAt)>=weekAgo));
-  const mSum=sumOf(paid.filter(c=>new Date(c.closedAt||c.openedAt)>=monthAgo));
-  const cashSum=sumOf(tList.filter(c=>c.payMethod==='Nağd'));
-  const cardSum=sumOf(tList.filter(c=>c.payMethod==='Kart'));
-  const map={}; paid.forEach(c=>c.items.forEach(i=>{ map[i.name]=(map[i.name]||0)+i.qty; }));
-  const top=Object.entries(map).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  const delta=ySum>0?Math.round(((tSum-ySum)/ySum)*100):(tSum>0?100:0);
+        <nav class="pill-tabs" id="nav-tabs">
+          <button class="tab-btn active" data-view="pos">Kassa</button>
+          <button class="tab-btn" data-view="orders">Çeklər</button>
+          <button class="tab-btn owner-only hidden" data-view="reports">Hesabat</button>
+          <button class="tab-btn owner-only hidden" data-view="manage">İdarəetmə</button>
+        </nav>
+      </div>
 
-  document.getElementById('view').innerHTML=`<div class="page-wrap">
-    <div class="page-head">
-      <h2>Sahibkar paneli</h2>
-      <button class="btn ${S.kassaOpen?'btn-cancel':'btn-cash'}" onclick="S.kassaOpen=!S.kassaOpen;save();renderOwner();toast(S.kassaOpen?'Kassa açıldı':'Kassa bağlandı')">
-        ${S.kassaOpen?'Kassanı bağla':'Kassanı aç'}
-      </button>
+      <div class="top-right">
+        <select id="branch-select" class="branch-select" title="Filial"></select>
+        <button id="theme-btn" class="icon-btn" title="Tema">◐ Tema</button>
+        <button id="notif-btn" class="icon-btn" title="Sayt sifarişləri">
+          🔔 Bildiriş <span id="notif-badge" class="badge hidden">0</span>
+        </button>
+        <button id="logout-btn" class="icon-btn">Çıxış</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- POS VIEW -->
+      <section id="view-pos" class="pos-grid">
+        <div class="panel">
+          <div class="service-bar" id="service-bar"></div>
+          <div class="service-bar hidden" id="note-bar">
+            <input id="order-label-input" class="input" placeholder="Məs: Müştəri adı, masa və ya ünvan qeydi..." style="max-width: 360px;" />
+          </div>
+
+          <div class="search-row">
+            <input id="search-input" class="input" placeholder="Məhsul axtar..." />
+          </div>
+
+          <div class="cats" id="cat-tabs"></div>
+          <div class="prod-grid" id="prod-grid"></div>
+        </div>
+
+        <aside class="panel slip">
+          <div class="slip-head">
+            <div>
+              <div class="slip-title" id="slip-title">Kassadan satış</div>
+              <div class="slip-meta" id="slip-meta">Filial 1 · Açıq çek</div>
+            </div>
+            <button class="icon-btn" id="clear-cart-btn">Təmizlə</button>
+          </div>
+
+          <div class="slip-items" id="slip-items"></div>
+
+          <input id="cart-note" class="input" placeholder="Qeyd (tort yazısı, çatdırılma saatı...)" />
+
+          <div class="pay-row">
+            <button class="chip active" data-pay="Nağd">Nağd</button>
+            <button class="chip" data-pay="Kart">Kart</button>
+          </div>
+
+          <div class="total-box">
+            <span class="app-role">Cəmi məbləğ</span>
+            <span class="total-val" id="slip-total">0.00 ₼</span>
+          </div>
+
+          <button class="btn primary" id="complete-btn">Satışı təsdiqlə</button>
+          <div class="btn-grid">
+            <button class="btn" id="hold-btn">Saxla (Açıq)</button>
+            <button class="btn" id="print-kitchen-btn">Mətbəx qeydi</button>
+          </div>
+        </aside>
+      </section>
+
+      <!-- ORDERS VIEW -->
+      <section id="view-orders" class="hidden">
+        <div class="panel">
+          <div class="slip-head" style="margin-bottom: 12px;">
+            <div>
+              <div class="slip-title">Çeklər və Tarixçə</div>
+              <div class="slip-meta" id="orders-subtitle">Açıq və tamamlanmış sifarişlər</div>
+            </div>
+            <div class="pill-tabs" id="order-filter">
+              <button class="tab-btn active" data-filter="all">Hamısı</button>
+              <button class="tab-btn" data-filter="open">Açıq</button>
+              <button class="tab-btn" data-filter="done">Ödənilib</button>
+            </div>
+          </div>
+          <div class="list" id="orders-list"></div>
+        </div>
+      </section>
+
+      <!-- REPORTS VIEW (OWNER) -->
+      <section id="view-reports" class="hidden">
+        <div class="kpi-grid" id="kpi-grid"></div>
+        <div class="two-col">
+          <div class="panel">
+            <div class="slip-title" style="margin-bottom: 10px;">Filiallar üzrə gəlir</div>
+            <div class="list" id="branch-report"></div>
+          </div>
+          <div class="panel">
+            <div class="slip-title" style="margin-bottom: 10px;">Ən çox satılanlar</div>
+            <div class="list" id="top-products"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MANAGE VIEW (OWNER) -->
+      <section id="view-manage" class="hidden">
+        <div class="two-col">
+          <div class="panel">
+            <div class="slip-head" style="margin-bottom: 10px;">
+              <div class="slip-title">Məhsullar</div>
+              <button class="btn primary" id="add-prod-btn" style="height: 36px;">+ Yeni</button>
+            </div>
+            <div class="list" id="manage-products"></div>
+          </div>
+
+          <div class="list" style="gap: 14px;">
+            <div class="panel">
+              <div class="slip-title" style="margin-bottom: 10px;">Kassa statusu</div>
+              <div class="row-card">
+                <div>
+                  <div class="row-title" id="shift-status-title">Kassa açıqdır</div>
+                  <div class="row-sub" id="shift-status-sub">Satış qəbul olunur</div>
+                </div>
+                <button class="btn" id="toggle-shift-btn">Kassanı bağla</button>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="slip-title" style="margin-bottom: 10px;">PIN kodlar</div>
+              <div class="form-grid">
+                <div class="field">
+                  <label>Kassir PIN (4 rəqəm)</label>
+                  <input id="cashier-pin-input" class="input" maxlength="4" />
+                </div>
+                <div class="field">
+                  <label>Sahibkar PIN (4 rəqəm)</label>
+                  <input id="owner-pin-input" class="input" maxlength="4" />
+                </div>
+                <button class="btn primary" id="save-pins-btn">PIN-ləri yadda saxla</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- NOTIFICATIONS MODAL -->
+  <div id="notif-modal" class="overlay hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">Sayt sifariş bildirişləri</div>
+        <button class="icon-btn" data-close="notif-modal">Bağla</button>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <button class="btn primary" id="sim-order-btn" style="flex:1; height:38px;">+ Test sayt sifarişi göndər</button>
+        <button class="btn" id="mark-read-btn" style="height:38px;">Oxundu</button>
+      </div>
+      <div class="list" id="notif-list"></div>
     </div>
-    <div class="kpi-grid">
-      <div class="kpi"><small>Bu gün</small><strong>${money(tSum)}</strong><span style="color:${delta>=0?'var(--green)':'var(--red)'}">${delta>=0?'+':''}${delta}% dünənə görə</span></div>
-      <div class="kpi"><small>Dünən</small><strong>${money(ySum)}</strong></div>
-      <div class="kpi"><small>Həftəlik</small><strong>${money(wSum)}</strong></div>
-      <div class="kpi"><small>Aylıq</small><strong>${money(mSum)}</strong></div>
-      <div class="kpi"><small>Nağd (bu gün)</small><strong>${money(cashSum)}</strong></div>
-      <div class="kpi"><small>Kart (bu gün)</small><strong>${money(cardSum)}</strong></div>
-    </div>
-    <div class="panel">
-      <h3>Ən çox satılan məhsullar</h3>
-      ${top.length?top.map(([n,q])=>`<div class="simple-row"><span>${n}</span><b>${q} ədəd</b></div>`).join(''):`<div style="color:var(--muted);font-size:13px">Satış məlumatı yoxdur</div>`}
-    </div>
-    <div class="panel">
-      <h3>PIN kodların dəyişdirilməsi</h3>
-      <div class="form-row">
-        <input id="newCashPin" maxlength="4" placeholder="Kassir PIN (${S.cashierPin})">
-        <input id="newOwnerPin" maxlength="4" placeholder="Sahibkar PIN (${S.ownerPin})">
-        <button class="btn btn-primary" onclick="savePins()">Yadda saxla</button>
+  </div>
+
+  <!-- PRODUCT MODAL -->
+  <div id="prod-modal" class="overlay hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">Yeni məhsul</div>
+        <button class="icon-btn" data-close="prod-modal">Bağla</button>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Ad</label>
+          <input id="p-name" class="input" placeholder="Məs: Napoleon tortu" />
+        </div>
+        <div class="field">
+          <label>Kateqoriya</label>
+          <select id="p-cat" class="input">
+            <option>Tortlar</option>
+            <option>Desertlər</option>
+            <option>Paxlavalar</option>
+            <option>Quru şirniyyat</option>
+            <option>Suşi</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Qiymət (AZN)</label>
+          <input id="p-price" type="number" step="0.01" class="input" placeholder="25.00" />
+        </div>
+        <div class="field">
+          <label>Ölçü vahidi</label>
+          <select id="p-unit" class="input">
+            <option value="ədəd">ədəd</option>
+            <option value="kq">kq</option>
+          </select>
+        </div>
+        <button class="btn primary" id="save-prod-btn">Əlavə et</button>
       </div>
     </div>
-    <div class="panel">
-      <h3>Məhsul idarəetməsi</h3>
-      <div class="form-row" style="margin-bottom:12px">
-        <select id="npCat">${CATS.map(c=>`<option>${c}</option>`).join('')}</select>
-        <input id="npName" placeholder="Məhsul adı">
-        <input id="npPrice" type="number" step="0.1" placeholder="Qiymət (₼)">
-        <button class="btn btn-primary" onclick="addProduct()">Əlavə et</button>
-      </div>
-      <div style="max-height:260px;overflow:auto">
-        ${S.products.map(p=>`<div class="simple-row">
-          <span><b>${p.name}</b> <small style="color:var(--muted)">(${p.cat})</small></span>
-          <span><b>${money(p.price)}</b> <button class="btn btn-cancel" style="height:28px;padding:0 10px;font-size:12px;margin-left:8px" onclick="delProduct('${p.id}')">Sil</button></span>
-        </div>`).join('')}
-      </div>
-    </div>
-  </div>`;
-}
-function savePins(){
-  const cp=document.getElementById('newCashPin').value.trim();
-  const op=document.getElementById('newOwnerPin').value.trim();
-  if(cp && /^\d{4}$/.test(cp)) S.cashierPin=cp;
-  if(op && /^\d{4}$/.test(op)) S.ownerPin=op;
-  save(); renderOwner(); toast('PIN kodlar yeniləndi');
-}
-function addProduct(){
-  const cat=document.getElementById('npCat').value;
-  const name=document.getElementById('npName').value.trim();
-  const price=parseFloat(document.getElementById('npPrice').value);
-  if(!name||!(price>0)){ toast('Ad və qiymət daxil edin'); return; }
-  S.products.unshift({id:'p'+Date.now(),cat,name,price}); save(); renderOwner(); toast('Məhsul əlavə edildi');
-}
-function delProduct(id){ S.products=S.products.filter(x=>x.id!==id); save(); renderOwner(); toast('Məhsul silindi'); }
+  </div>
 
-function toggleDrawer(){
-  const d=document.getElementById('drawer'); d.classList.toggle('hidden');
-  if(!d.classList.contains('hidden')){ S.notifications.forEach(n=>n.unread=false); save(); updateNotifBadge(); renderNotifs(); }
-}
-function updateNotifBadge(){
-  const u=S.notifications.filter(n=>n.unread).length;
-  const b=document.getElementById('notifBadge'); b.textContent=u; b.classList.toggle('hidden',u===0);
-}
-function renderNotifs(){
-  document.getElementById('notifList').innerHTML=S.notifications.map(n=>`<div class="notif ${n.unread?'new':''}"><b>${n.time}</b><br>${n.text}</div>`).join('');
-}
-function simOnlineOrder(){
-  const c={
-    id:'on'+Date.now(),no:S.nextNo++,type:'Çatdırılma',tableId:null,label:'Saytdan sifariş',
-    items:[{id:'p8',name:'San Sebastian cheesecake',price:5.4,qty:2},{id:'p1',name:'Şokoladlı tort (1 kq)',price:28,qty:1}],
-    status:'open',payMethod:null,openedAt:new Date().toISOString(),closedAt:null,by:'Onlayn sayt',
-    history:[nowStr()+' — mahirchef.com saytından yeni sifariş']
-  };
-  S.checks.unshift(c);
-  S.notifications.unshift({id:'n'+Date.now(),text:'Yeni onlayn sifariş #'+c.no+' ('+money(checkTotal(c))+')',time:nowStr(),unread:true});
-  save(); beep(); updateNotifBadge(); renderNotifs(); toast('Yeni onlayn sifariş gəldi');
-  if(currentView==='checks') renderChecks();
-}
+  <!-- PRINT AREA -->
+  <div id="print-area"></div>
 
-function showModal(title,body,foot){
-  document.getElementById('modalTitle').textContent=title;
-  document.getElementById('modalBody').innerHTML=body;
-  document.getElementById('modalFoot').innerHTML=foot;
-  document.getElementById('modalBg').classList.remove('hidden');
-}
-function closeModal(){ document.getElementById('modalBg').classList.add('hidden'); }
+  <script>
+    const STORE_KEY = "mahir_chef_pos_v2";
+    const BRANCHES = ["Bütün filiallar", "Filial 1 · Mərkəz", "Filial 2 · Yeni obyekt"];
+    const SERVICES = ["Kassadan satış", "Paket (Apar)", "Çatdırılma", "Zalda"];
 
-applyTheme(localStorage.getItem(THEME_KEY)||'light');
-initNumpad();
-</script>
+    const DEFAULT_STATE = {
+      theme: "light",
+      pins: { cashier: "1234", owner: "9999" },
+      shiftOpen: true,
+      products: [
+        { id: 1, name: "Şokoladlı Tort", cat: "Tortlar", price: 32, unit: "kq" },
+        { id: 2, name: "Red Velvet", cat: "Tortlar", price: 35, unit: "kq" },
+        { id: 3, name: "Napoleon", cat: "Tortlar", price: 28, unit: "kq" },
+        { id: 4, name: "San Sebastian", cat: "Desertlər", price: 8.5, unit: "ədəd" },
+        { id: 5, name: "Tiramisu", cat: "Desertlər", price: 7, unit: "ədəd" },
+        { id: 6, name: "Bakı Paxlavası", cat: "Paxlavalar", price: 26, unit: "kq" },
+        { id: 7, name: "Şəkərbura", cat: "Quru şirniyyat", price: 2.2, unit: "ədəd" },
+        { id: 8, name: "Filadelfiya Set", cat: "Suşi", price: 29, unit: "ədəd" }
+      ],
+      orders: [
+        {
+          id: 1001,
+          branch: "Filial 1 · Mərkəz",
+          service: "Kassadan satış",
+          label: "",
+          note: "Ad günü üçün",
+          payment: "Kart",
+          status: "done",
+          createdAt: new Date(Date.now() - 3600000).toISOString(),
+          items: [
+            { id: 1, name: "Şokoladlı Tort", price: 32, unit: "kq", qty: 2 },
+            { id: 4, name: "San Sebastian", price: 8.5, unit: "ədəd", qty: 2 }
+          ],
+          total: 81
+        }
+      ],
+      notifications: [
+        {
+          id: 5001,
+          read: false,
+          customer: "Aygün M.",
+          phone: "050 000 00 00",
+          payment: "Nağd",
+          time: new Date().toLocaleString("az-AZ"),
+          note: "Üstünə 'Təbriklər' yazılsın",
+          items: [{ id: 2, name: "Red Velvet", price: 35, unit: "kq", qty: 1.5 }],
+          total: 52.5
+        }
+      ],
+      nextOrderId: 1002
+    };
+
+    let state = loadState();
+    let role = null; // "cashier" | "owner"
+    let enteredPin = "";
+    let currentView = "pos";
+    let selectedBranch = "Filial 1 · Mərkəz";
+    let selectedService = SERVICES[0];
+    let selectedCategory = "Hamısı";
+    let selectedPay = "Nağd";
+    let orderFilter = "all";
+    let cart = [];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : structuredClone(DEFAULT_STATE);
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+    function saveState() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    }
+    function money(n) {
+      return `${Number(n || 0).toFixed(2)} ₼`;
+    }
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 880;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 220);
+      } catch {}
+    }
+
+    // THEME
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("theme-btn").textContent = state.theme === "dark" ? "☀ Açıq" : "◐ Qaranlıq";
+    }
+    applyTheme();
+
+    // LOGIN
+    const pinDots = [...document.querySelectorAll(".pin-dot")];
+    const pinMsg = document.getElementById("pin-msg");
+    function renderPinDots() {
+      pinDots.forEach((d, i) => d.classList.toggle("filled", i < enteredPin.length));
+    }
+    function tryLogin() {
+      if (enteredPin === state.pins.owner) role = "owner";
+      else if (enteredPin === state.pins.cashier) role = "cashier";
+      else {
+        pinMsg.textContent = "Yanlış PIN kod";
+        enteredPin = "";
+        renderPinDots();
+        return;
+      }
+      pinMsg.textContent = "";
+      enteredPin = "";
+      renderPinDots();
+      openApp();
+    }
+    document.getElementById("numpad").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-key]");
+      if (!btn) return;
+      const key = btn.dataset.key;
+      if (key === "clear") enteredPin = enteredPin.slice(0, -1);
+      else if (key === "enter") return tryLogin();
+      else if (enteredPin.length < 4) enteredPin += key;
+      renderPinDots();
+      if (enteredPin.length === 4) setTimeout(tryLogin, 90);
+    });
+
+    function openApp() {
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("app-screen").classList.remove("hidden");
+      document.getElementById("role-label").textContent = role === "owner" ? "Sahibkar · Mahir Şef" : "Kassir";
+      document.querySelectorAll(".owner-only").forEach((el) => {
+        el.classList.toggle("hidden", role !== "owner");
+      });
+
+      const bSel = document.getElementById("branch-select");
+      const opts = role === "owner" ? BRANCHES : BRANCHES.slice(1);
+      bSel.innerHTML = opts.map((b) => `<option value="${b}">${b}</option>`).join("");
+      selectedBranch = role === "owner" ? BRANCHES[0] : BRANCHES[1];
+      bSel.value = selectedBranch;
+
+      switchView("pos");
+      renderAll();
+    }
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      role = null;
+      document.getElementById("app-screen").classList.add("hidden");
+      document.getElementById("login-screen").classList.remove("hidden");
+    });
+    document.getElementById("theme-btn").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveState();
+      applyTheme();
+    });
+    document.getElementById("branch-select").addEventListener("change", (e) => {
+      selectedBranch = e.target.value;
+      renderAll();
+    });
+
+    // NAV
+    document.getElementById("nav-tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-view]");
+      if (!btn) return;
+      switchView(btn.dataset.view);
+    });
+    function switchView(view) {
+      currentView = view;
+      document.querySelectorAll("#nav-tabs .tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+      ["pos", "orders", "reports", "manage"].forEach((v) => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== view);
+      });
+      renderAll();
+    }
+
+    // SERVICE + PAY
+    document.getElementById("service-bar").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-service]");
+      if (!btn) return;
+      selectedService = btn.dataset.service;
+      renderServices();
+      renderSlip();
+    });
+    document.querySelectorAll("[data-pay]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedPay = btn.dataset.pay;
+        document.querySelectorAll("[data-pay]").forEach((b) => b.classList.toggle("active", b.dataset.pay === selectedPay));
+      });
+    });
+    document.getElementById("search-input").addEventListener("input", renderProducts);
+
+    function renderServices() {
+      const bar = document.getElementById("service-bar");
+      bar.innerHTML = SERVICES.map((s) =>
+        `<button class="chip ${s === selectedService ? "active" : ""}" data-service="${s}">${s}</button>`
+      ).join("");
+      const showNote = selectedService === "Zalda" || selectedService === "Çatdırılma";
+      document.getElementById("note-bar").classList.toggle("hidden", !showNote);
+    }
+
+    function renderCategories() {
+      const cats = ["Hamısı", ...new Set(state.products.map((p) => p.cat))];
+      const el = document.getElementById("cat-tabs");
+      el.innerHTML = cats.map((c) =>
+        `<button class="chip ${c === selectedCategory ? "active" : ""}" data-cat="${c}">${c}</button>`
+      ).join("");
+      el.querySelectorAll("[data-cat]").forEach((b) => {
+        b.onclick = () => { selectedCategory = b.dataset.cat; renderCategories(); renderProducts(); };
+      });
+    }
+
+    function renderProducts() {
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const items = state.products.filter((p) => {
+        const okCat = selectedCategory === "Hamısı" || p.cat === selectedCategory;
+        const okQ = !q || p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q);
+        return okCat && okQ;
+      });
+      const grid = document.getElementById("prod-grid");
+      grid.innerHTML = items.map((p) => `
+        <button class="prod-card" data-pid="${p.id}">
+          <div class="prod-cat">${p.cat}</div>
+          <div class="prod-name">${p.name}</div>
+          <div class="prod-price">${money(p.price)} / ${p.unit}</div>
+        </button>
+      `).join("");
+      grid.querySelectorAll("[data-pid]").forEach((b) => {
+        b.onclick = () => addToCart(Number(b.dataset.pid));
+      });
+    }
+
+    function addToCart(pid) {
+      if (!state.shiftOpen) return alert("Kassa bağlıdır. Sahibkar panelindən açın.");
+      const p = state.products.find((x) => x.id === pid);
+      if (!p) return;
+      const existing = cart.find((x) => x.id === pid);
+      const step = p.unit === "kq" ? 0.5 : 1;
+      if (existing) existing.qty = Number((existing.qty + step).toFixed(2));
+      else cart.push({ id: p.id, name: p.name, price: p.price, unit: p.unit, qty: 1 });
+      renderSlip();
+    }
+
+    function renderSlip() {
+      document.getElementById("slip-title").textContent = selectedService;
+      const activeBranch = selectedBranch === BRANCHES[0] ? BRANCHES[1] : selectedBranch;
+      document.getElementById("slip-meta").textContent = `${activeBranch} · ${state.shiftOpen ? "Kassa açıq" : "Kassa bağlı"}`;
+
+      const wrap = document.getElementById("slip-items");
+      if (!cart.length) {
+        wrap.innerHTML = `<div class="slip-empty">Səbət boşdur. Soldan məhsul seçin.</div>`;
+        document.getElementById("slip-total").textContent = money(0);
+        return;
+      }
+      wrap.innerHTML = cart.map((item) => `
+        <div class="line-item">
+          <div>
+            <div class="line-name">${item.name}</div>
+            <div class="line-sub">${money(item.price)} / ${item.unit}</div>
+          </div>
+          <div class="qty-ctrl">
+            <button class="qty-btn" data-act="dec" data-id="${item.id}">−</button>
+            <span style="min-width:34px; text-align:center; font-size:13px; font-weight:700;">${item.qty}</span>
+            <button class="qty-btn" data-act="inc" data-id="${item.id}">+</button>
+            <span class="line-total">${money(item.qty * item.price)}</span>
+          </div>
+        </div>
+      `).join("");
+
+      wrap.querySelectorAll("[data-act]").forEach((btn) => {
+        btn.onclick = () => {
+          const item = cart.find((x) => x.id === Number(btn.dataset.id));
+          if (!item) return;
+          const step = item.unit === "kq" ? 0.5 : 1;
+          item.qty = Number((item.qty + (btn.dataset.act === "inc" ? step : -step)).toFixed(2));
+          if (item.qty <= 0) cart = cart.filter((x) => x.id !== item.id);
+          renderSlip();
+        };
+      });
+
+      const total = cart.reduce((s, x) => s + x.qty * x.price, 0);
+      document.getElementById("slip-total").textContent = money(total);
+    }
+
+    document.getElementById("clear-cart-btn").onclick = () => { cart = []; renderSlip(); };
+
+    function saveOrder(status) {
+      if (!cart.length) return;
+      const total = Number(cart.reduce((s, x) => s + x.qty * x.price, 0).toFixed(2));
+      const order = {
+        id: state.nextOrderId++,
+        branch: selectedBranch === BRANCHES[0] ? BRANCHES[1] : selectedBranch,
+        service: selectedService,
+        label: document.getElementById("order-label-input").value.trim(),
+        note: document.getElementById("cart-note").value.trim(),
+        payment: selectedPay,
+        status,
+        createdAt: new Date().toISOString(),
+        items: structuredClone(cart),
+        total
+      };
+      state.orders.unshift(order);
+      saveState();
+      cart = [];
+      document.getElementById("cart-note").value = "";
+      document.getElementById("order-label-input").value = "";
+      renderAll();
+      if (status === "done") printReceipt(order, false);
+    }
+
+    document.getElementById("complete-btn").onclick = () => saveOrder("done");
+    document.getElementById("hold-btn").onclick = () => saveOrder("open");
+    document.getElementById("print-kitchen-btn").onclick = () => {
+      if (!cart.length) return alert("Çap üçün əvvəl məhsul seçin.");
+      printReceipt({
+        id: "QEYD",
+        branch: selectedBranch === BRANCHES[0] ? BRANCHES[1] : selectedBranch,
+        service: selectedService,
+        label: document.getElementById("order-label-input").value.trim(),
+        note: document.getElementById("cart-note").value.trim(),
+        createdAt: new Date().toISOString(),
+        items: cart,
+        total: 0
+      }, true);
+    };
+
+    function printReceipt(order, kitchenOnly) {
+      const el = document.getElementById("print-area");
+      const lines = order.items.map((i) =>
+        kitchenOnly
+          ? `<div class="p-row"><span>${i.qty} ${i.unit} × ${i.name}</span></div>`
+          : `<div class="p-row"><span>${i.name} (${i.qty} ${i.unit})</span><span>${money(i.qty * i.price)}</span></div>`
+      ).join("");
+      el.innerHTML = `
+        <div class="p-center"><b>MAHİR CHEF</b></div>
+        <div class="p-center">${kitchenOnly ? "MƏTBƏX HAZIRLIQ QEYDİ" : "MÜŞTƏRİ ÇEKİ"}</div>
+        <div class="p-center">${order.branch}</div>
+        <div class="p-line"></div>
+        <div>Çek: #${order.id} · ${order.service}</div>
+        ${order.label ? `<div>Qeyd/Masa: ${order.label}</div>` : ""}
+        <div>Tarix: ${new Date(order.createdAt).toLocaleString("az-AZ")}</div>
+        <div class="p-line"></div>
+        ${lines}
+        ${order.note ? `<div class="p-line"></div><div>Qeyd: ${order.note}</div>` : ""}
+        ${kitchenOnly ? "" : `
+          <div class="p-line"></div>
+          <div class="p-row"><b>CƏMİ</b><b>${money(order.total)}</b></div>
+          <div class="p-row"><span>Ödəniş</span><span>${order.payment || "Nağd"}</span></div>
+          <div class="p-center" style="margin-top:8px;">Təşəkkür edirik!</div>
+        `}
+      `;
+      window.print();
+    }
+
+    // ORDERS
+    document.getElementById("order-filter").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-filter]");
+      if (!b) return;
+      orderFilter = b.dataset.filter;
+      document.querySelectorAll("#order-filter .tab-btn").forEach((x) => x.classList.toggle("active", x.dataset.filter === orderFilter));
+      renderOrders();
+    });
+
+    function scopedOrders() {
+      return state.orders.filter((o) => selectedBranch === BRANCHES[0] || o.branch === selectedBranch);
+    }
+
+    function renderOrders() {
+      const list = scopedOrders().filter((o) => orderFilter === "all" || o.status === orderFilter);
+      const wrap = document.getElementById("orders-list");
+      if (!list.length) {
+        wrap.innerHTML = `<div class="slip-empty">Bu bölmədə çek yoxdur.</div>`;
+        return;
+      }
+      wrap.innerHTML = list.map((o) => `
+        <div class="row-card">
+          <div>
+            <div class="row-title">#${o.id} · ${o.service} ${o.label ? `(${o.label})` : ""}</div>
+            <div class="row-sub">${o.branch} · ${new Date(o.createdAt).toLocaleString("az-AZ")} · ${o.items.length} məhsul</div>
+            ${o.note ? `<div class="row-sub">Qeyd: ${o.note}</div>` : ""}
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="status-pill ${o.status === "done" ? "ok" : ""}">${o.status === "done" ? "Ödənilib" : "Açıq"}</span>
+            <b>${money(o.total)}</b>
+            ${o.status === "open" ? `<button class="btn ok" style="height:34px;" data-close-ord="${o.id}">Ödəniş al</button>` : ""}
+            <button class="btn" style="height:34px;" data-print-ord="${o.id}">Çap et</button>
+          </div>
+        </div>
+      `).join("");
+
+      wrap.querySelectorAll("[data-close-ord]").forEach((b) => {
+        b.onclick = () => {
+          const ord = state.orders.find((x) => x.id === Number(b.dataset.closeOrd));
+          if (!ord) return;
+          ord.status = "done";
+          saveState();
+          renderAll();
+        };
+      });
+      wrap.querySelectorAll("[data-print-ord]").forEach((b) => {
+        b.onclick = () => {
+          const ord = state.orders.find((x) => x.id === Number(b.dataset.printOrd));
+          if (ord) printReceipt(ord, false);
+        };
+      });
+    }
+
+    // REPORTS
+    function renderReports() {
+      const done = state.orders.filter((o) => o.status === "done" && (selectedBranch === BRANCHES[0] || o.branch === selectedBranch));
+      const revenue = done.reduce((s, o) => s + o.total, 0);
+      const cash = done.filter((o) => o.payment === "Nağd").reduce((s, o) => s + o.total, 0);
+      const card = done.filter((o) => o.payment === "Kart").reduce((s, o) => s + o.total, 0);
+
+      document.getElementById("kpi-grid").innerHTML = `
+        <div class="kpi"><div class="kpi-label">Ümumi dövriyyə</div><div class="kpi-val">${money(revenue)}</div></div>
+        <div class="kpi"><div class="kpi-label">Nağd satış</div><div class="kpi-val">${money(cash)}</div></div>
+        <div class="kpi"><div class="kpi-label">Kart satışı</div><div class="kpi-val">${money(card)}</div></div>
+        <div class="kpi"><div class="kpi-label">Ödənilmiş çek sayı</div><div class="kpi-val">${done.length}</div></div>
+      `;
+
+      document.getElementById("branch-report").innerHTML = BRANCHES.slice(1).map((br) => {
+        const list = state.orders.filter((o) => o.status === "done" && o.branch === br);
+        const sum = list.reduce((s, o) => s + o.total, 0);
+        return `
+          <div class="row-card">
+            <div><div class="row-title">${br}</div><div class="row-sub">${list.length} çek</div></div>
+            <b>${money(sum)}</b>
+          </div>
+        `;
+      }).join("");
+
+      const map = new Map();
+      done.forEach((o) => o.items.forEach((i) => {
+        const cur = map.get(i.name) || { qty: 0, unit: i.unit, sum: 0 };
+        cur.qty += i.qty;
+        cur.sum += i.qty * i.price;
+        map.set(i.name, cur);
+      }));
+      const top = [...map.entries()].sort((a, b) => b[1].sum - a[1].sum).slice(0, 6);
+      document.getElementById("top-products").innerHTML = top.length
+        ? top.map(([name, v]) => `
+          <div class="row-card">
+            <div><div class="row-title">${name}</div><div class="row-sub">${v.qty} ${v.unit}</div></div>
+            <b>${money(v.sum)}</b>
+          </div>`).join("")
+        : `<div class="slip-empty">Hələ satış yoxdur.</div>`;
+    }
+
+    // MANAGE
+    function renderManage() {
+      document.getElementById("manage-products").innerHTML = state.products.map((p) => `
+        <div class="row-card">
+          <div><div class="row-title">${p.name}</div><div class="row-sub">${p.cat} · ${money(p.price)} / ${p.unit}</div></div>
+          <button class="btn danger" style="height:34px;" data-del-prod="${p.id}">Sil</button>
+        </div>
+      `).join("");
+      document.querySelectorAll("[data-del-prod]").forEach((b) => {
+        b.onclick = () => {
+          state.products = state.products.filter((p) => p.id !== Number(b.dataset.delProd));
+          saveState();
+          renderAll();
+        };
+      });
+
+      document.getElementById("shift-status-title").textContent = state.shiftOpen ? "Kassa açıqdır" : "Kassa bağlıdır";
+      document.getElementById("shift-status-sub").textContent = state.shiftOpen ? "Satış qəbul olunur" : "Kassir satış edə bilmir";
+      document.getElementById("toggle-shift-btn").textContent = state.shiftOpen ? "Kassanı bağla" : "Kassanı aç";
+      document.getElementById("cashier-pin-input").value = state.pins.cashier;
+      document.getElementById("owner-pin-input").value = state.pins.owner;
+    }
+
+    document.getElementById("toggle-shift-btn").onclick = () => {
+      state.shiftOpen = !state.shiftOpen;
+      saveState();
+      renderAll();
+    };
+    document.getElementById("save-pins-btn").onclick = () => {
+      const c = document.getElementById("cashier-pin-input").value.trim();
+      const o = document.getElementById("owner-pin-input").value.trim();
+      if (!/^\d{4}$/.test(c) || !/^\d{4}$/.test(o)) return alert("PIN 4 rəqəm olmalıdır.");
+      state.pins = { cashier: c, owner: o };
+      saveState();
+      alert("PIN kodlar yeniləndi.");
+    };
+
+    // ADD PRODUCT MODAL
+    document.getElementById("add-prod-btn").onclick = () => document.getElementById("prod-modal").classList.remove("hidden");
+    document.getElementById("save-prod-btn").onclick = () => {
+      const name = document.getElementById("p-name").value.trim();
+      const cat = document.getElementById("p-cat").value;
+      const price = Number(document.getElementById("p-price").value);
+      const unit = document.getElementById("p-unit").value;
+      if (!name || !(price > 0)) return alert("Ad və qiymət daxil edin.");
+      state.products.push({ id: Date.now(), name, cat, price, unit });
+      saveState();
+      document.getElementById("p-name").value = "";
+      document.getElementById("p-price").value = "";
+      document.getElementById("prod-modal").classList.add("hidden");
+      renderAll();
+    };
+
+    // NOTIFICATIONS
+    function renderNotifications() {
+      const unread = state.notifications.filter((n) => !n.read).length;
+      const badge = document.getElementById("notif-badge");
+      badge.textContent = unread;
+      badge.classList.toggle("hidden", unread === 0);
+
+      const list = document.getElementById("notif-list");
+      list.innerHTML = state.notifications.length ? state.notifications.map((n) => `
+        <div class="row-card" style="align-items:flex-start;">
+          <div>
+            <div class="row-title">${n.read ? "" : "● "}Sayt sifarişi · ${n.customer}</div>
+            <div class="row-sub">${n.time} · ${n.payment} · ${n.phone}</div>
+            <div class="row-sub">${n.items.map((i) => `${i.name} (${i.qty} ${i.unit})`).join(", ")}</div>
+            ${n.note ? `<div class="row-sub">Qeyd: ${n.note}</div>` : ""}
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-end;">
+            <b>${money(n.total)}</b>
+            <button class="btn ok" style="height:32px; font-size:12px;" data-accept-notif="${n.id}">Kassaya qəbul et</button>
+          </div>
+        </div>
+      `).join("") : `<div class="slip-empty">Yeni sayt sifarişi yoxdur.</div>`;
+
+      list.querySelectorAll("[data-accept-notif]").forEach((b) => {
+        b.onclick = () => {
+          const n = state.notifications.find((x) => x.id === Number(b.dataset.acceptNotif));
+          if (!n) return;
+          n.read = true;
+          state.orders.unshift({
+            id: state.nextOrderId++,
+            branch: selectedBranch === BRANCHES[0] ? BRANCHES[1] : selectedBranch,
+            service: "Sayt sifarişi",
+            label: n.customer,
+            note: n.note || "",
+            payment: n.payment,
+            status: "open",
+            createdAt: new Date().toISOString(),
+            items: structuredClone(n.items),
+            total: n.total
+          });
+          saveState();
+          document.getElementById("notif-modal").classList.add("hidden");
+          switchView("orders");
+        };
+      });
+    }
+
+    document.getElementById("notif-btn").onclick = () => {
+      renderNotifications();
+      document.getElementById("notif-modal").classList.remove("hidden");
+    };
+    document.getElementById("mark-read-btn").onclick = () => {
+      state.notifications.forEach((n) => (n.read = true));
+      saveState();
+      renderNotifications();
+    };
+    document.getElementById("sim-order-btn").onclick = () => {
+      const p = state.products[Math.floor(Math.random() * state.products.length)];
+      const qty = p.unit === "kq" ? 1.5 : 2;
+      state.notifications.unshift({
+        id: Date.now(),
+        read: false,
+        customer: "Yeni müştəri",
+        phone: "077 777 28 28",
+        payment: Math.random() > 0.5 ? "Kart" : "Nağd",
+        time: new Date().toLocaleString("az-AZ"),
+        note: "Təcili sifariş",
+        items: [{ id: p.id, name: p.name, price: p.price, unit: p.unit, qty }],
+        total: Number((p.price * qty).toFixed(2))
+      });
+      saveState();
+      playBeep();
+      renderNotifications();
+    };
+
+    // CLOSE MODALS
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.onclick = () => document.getElementById(btn.dataset.close).classList.add("hidden");
+    });
+
+    function renderAll() {
+      renderServices();
+      renderCategories();
+      renderProducts();
+      renderSlip();
+      renderOrders();
+      renderNotifications();
+      if (role === "owner") {
+        renderReports();
+        renderManage();
+      }
+    }
+  </script>
 </body>
 </html>
