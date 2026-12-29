@@ -1237,35 +1237,102 @@
     }
 
     /* NOTIFICATIONS & TOOLS */
-    function showNotificationsModal() {
+        function showNotificationsModal() {
       state.notifications.forEach(n => n.read = true);
       saveState();
+
+      const coordsList = [
+        { label: "Nərimanov m.", lat: 40.4027, lng: 49.8706 },
+        { label: "28 May m.", lat: 40.3792, lng: 49.8486 },
+        { label: "Xalqlar Dostluğu", lat: 40.3965, lng: 49.9531 },
+        { label: "Elmlər Akademiyası", lat: 40.3749, lng: 49.8154 },
+        { label: "Koroğlu m.", lat: 40.4207, lng: 49.9182 }
+      ];
+
       openModal(`
         <div class="modal-head"><h3>Sayt bildirişləri</h3><button class="btn-sm" onclick="closeModal()">Bağla</button></div>
         <button id="btn-test-notif" class="btn-primary btn-sm">+ Test sayt sifarişi göndər</button>
         <div style="display:flex;flex-direction:column;gap:8px;">
-          ${state.notifications.length ? state.notifications.map(n => `
+          ${state.notifications.length ? state.notifications.map((n, i) => `
             <div style="border:1px solid var(--border);border-radius:10px;padding:10px;">
-              <b>${esc(n.title)}</b>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <b>${esc(n.title)}</b>
+                <span class="badge badge-ok">Çatdırılma</span>
+              </div>
               <div style="font-size:12px;color:var(--muted);">${fmtTime(n.at)}</div>
               <div style="font-size:13px;margin-top:4px;">${esc(n.text)}</div>
+              ${n.mapsUrl ? `
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+                  <a href="${esc(n.mapsUrl)}" target="_blank" class="btn-sm" style="text-decoration:none;border:1px solid var(--border);padding:6px 10px;border-radius:8px;color:var(--text);">📍 Konuma bax</a>
+                  <button class="btn-primary btn-sm" onclick="acceptWebOrder(${i})">Qəbul et (Çek aç)</button>
+                  <button class="btn-sm" onclick="sendWebToCourier(${i})">Kuryerə göndər</button>
+                </div>
+              ` : ""}
             </div>
           `).join("") : `<div style="color:var(--muted);font-size:13px;">Bildiriş yoxdur.</div>`}
         </div>
       `);
+
       document.getElementById("btn-test-notif").onclick = () => {
+        const pick = coordsList[Math.floor(Math.random() * coordsList.length)];
+        const mapsUrl = `https://maps.google.com/?q=${pick.lat},${pick.lng}`;
         state.notifications.unshift({
           id: Date.now(),
           at: new Date().toISOString(),
           read: false,
           title: "Yeni sayt sifarişi!",
-          text: "Müştəri: Aysel · 050 555 22 11 · San Sebastian (2 əd.) — 18.00 ₼"
+          text: `Çatdırılma · Aysel · 050 555 22 11 · ${pick.label} · San Sebastian (2 əd.) — 18.00 ₼`,
+          customerName: "Aysel",
+          customerPhone: "050 555 22 11",
+          mapsUrl,
+          items: [{ id: "web_ss", name: "San Sebastian", price: 9, qty: 2, sentQty: 0 }]
         });
         saveState();
         playBeep();
-        toast("Yeni sayt sifarişi gəldi!");
+        toast("Yeni çatdırılma sifarişi gəldi!");
         showNotificationsModal();
       };
+    }
+
+    function acceptWebOrder(idx) {
+      const n = state.notifications[idx];
+      if (!n) return;
+      const no = state.nextCheckNo++;
+      const c = {
+        id: "chk_" + Date.now(),
+        no,
+        type: "delivery",
+        status: "open",
+        createdAt: new Date().toISOString(),
+        closedAt: null,
+        cancelledAt: null,
+        cancelReason: "",
+        cancelledBy: "",
+        cashier: role === "owner" ? "Sahibkar" : "Kassir",
+        customerName: n.customerName || "",
+        customerPhone: n.customerPhone || "",
+        customerAddress: n.mapsUrl || "",
+        deliveryFee: 0,
+        paymentMethod: "cash",
+        cashAmount: 0,
+        cardAmount: 0,
+        kitchenPrinted: false,
+        salesPrinted: false,
+        items: (n.items || []).map(x => ({ ...x }))
+      };
+      state.checks.unshift(c);
+      activeCheckId = c.id;
+      saveState();
+      closeModal();
+      switchView("pos");
+      toast(`Çek №${no} açıldı — çatdırılma haqqını yazın.`);
+    }
+
+    function sendWebToCourier(idx) {
+      const n = state.notifications[idx];
+      if (!n) return;
+      const msg = `${n.mapsUrl}\n18 ₼ — Nağd\n${n.customerPhone || ""}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
     }
 
     function showToolsModal() {
