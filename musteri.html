@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mahir Chef — Müştəri Ekranı</title>
+  <style>
+    :root {
+      --bg: #0c0c0d;
+      --bg-soft: #141416;
+      --line: rgba(255, 255, 255, 0.12);
+      --text: #f7f7f5;
+      --muted: rgba(247, 247, 245, 0.58);
+      --accent: #f7f7f5;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+    }
+    body.light {
+      --bg: #f6f6f4;
+      --bg-soft: #ffffff;
+      --line: rgba(15, 15, 16, 0.12);
+      --text: #111112;
+      --muted: rgba(17, 17, 18, 0.56);
+      --accent: #111112;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      user-select: none;
+      transition: background .35s ease, color .35s ease;
+    }
+
+    /* Soft ambient backdrop */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -20%;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.08), transparent 46%),
+        radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.04), transparent 40%);
+      pointer-events: none;
+    }
+    body.light::before {
+      background:
+        radial-gradient(circle at 50% 42%, rgba(0, 0, 0, 0.045), transparent 48%),
+        radial-gradient(circle at 80% 80%, rgba(0, 0, 0, 0.03), transparent 40%);
+    }
+
+    .screen {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      width: 100%;
+    }
+
+    /* IDLE MODE */
+    .idle {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px;
+      animation: fadeIn .5s ease;
+    }
+    .logo-ring {
+      width: min(32vmin, 250px);
+      height: min(32vmin, 250px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--line);
+      background: var(--bg-soft);
+      box-shadow: var(--shadow);
+      position: relative;
+      animation: breathe 4.5s ease-in-out infinite;
+    }
+    .logo-ring::after {
+      content: "";
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      opacity: .55;
+    }
+    .logo-ring img {
+      width: 82%;
+      height: 82%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+    .logo-fallback {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(32px, 5vmin, 56px);
+      letter-spacing: 0.06em;
+      font-weight: 600;
+    }
+    .brand-name {
+      margin-top: 38px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(34px, 5.4vmin, 62px);
+      font-weight: 500;
+      letter-spacing: 0.06em;
+    }
+    .brand-divider {
+      width: 72px;
+      height: 1px;
+      background: var(--line);
+      margin: 18px auto 16px;
+    }
+    .brand-sign {
+      font-size: clamp(16px, 2.3vmin, 26px);
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ORDER MODE */
+    .order {
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1.45fr 0.75fr;
+      animation: fadeIn .35s ease;
+    }
+    .order-left {
+      display: flex;
+      flex-direction: column;
+      padding: 42px 52px;
+      border-right: 1px solid var(--line);
+      min-width: 0;
+    }
+    .order-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .order-brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .order-brand-mini img {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--line);
+    }
+    .order-brand-mini .title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 24px;
+      letter-spacing: 0.03em;
+    }
+    .order-brand-mini .sub {
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .order-no {
+      font-size: 16px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    .items-wrap {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .item-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 24px;
+      padding: 18px 22px;
+      border-radius: 16px;
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+    }
+    .item-name {
+      font-size: clamp(20px, 2.6vmin, 28px);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .item-qty {
+      font-size: clamp(18px, 2.2vmin, 24px);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .item-price {
+      font-size: clamp(20px, 2.6vmin, 28px);
+      font-weight: 600;
+      min-width: 118px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .order-foot {
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sub-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 20px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-top: 4px;
+    }
+    .total-label {
+      font-size: clamp(24px, 3.2vmin, 34px);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .total-val {
+      font-size: clamp(40px, 6.2vmin, 68px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* RIGHT BRAND PANEL */
+    .order-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px;
+    }
+    .order-right .logo-ring {
+      width: min(24vmin, 190px);
+      height: min(24vmin, 190px);
+    }
+    .order-right .brand-name {
+      margin-top: 28px;
+      font-size: clamp(26px, 3.6vmin, 38px);
+    }
+    .order-right .brand-sign {
+      font-size: clamp(12px, 1.6vmin, 16px);
+    }
+
+    .hidden { display: none !important; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.022); }
+    }
+
+    @media (max-width: 900px) {
+      .order { grid-template-columns: 1fr; }
+      .order-right { display: none; }
+      .order-left { padding: 26px; border-right: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="screen">
+    <!-- IDLE STATE -->
+    <section id="idle-view" class="idle">
+      <div class="logo-ring">
+        <img src="logo.png" alt="Mahir Chef" onerror="this.remove();this.parentElement.innerHTML='<span class=logo-fallback>MC</span>'" />
+      </div>
+      <div class="brand-name">Mahir Chef</div>
+      <div class="brand-divider"></div>
+      <div class="brand-sign">Dadın imzası</div>
+    </section>
+
+    <!-- ACTIVE ORDER STATE -->
+    <section id="order-view" class="order hidden">
+      <div class="order-left">
+        <div class="order-head">
+          <div class="order-brand-mini">
+            <img src="logo.png" alt="" onerror="this.style.display='none'" />
+            <div>
+              <div class="title">Mahir Chef</div>
+              <div class="sub">Dadın imzası</div>
+            </div>
+          </div>
+          <div id="ord-no" class="order-no"></div>
+        </div>
+
+        <div id="ord-items" class="items-wrap"></div>
+
+        <div class="order-foot">
+          <div id="ord-deliv-row" class="sub-row hidden">
+            <span>Çatdırılma</span>
+            <span id="ord-deliv">0.00 ₼</span>
+          </div>
+          <div class="total-row">
+            <span class="total-label">Cəmi</span>
+            <span id="ord-total" class="total-val">0.00 ₼</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="order-right">
+        <div class="logo-ring">
+          <img src="logo.png" alt="Mahir Chef" onerror="this.remove();this.parentElement.innerHTML='<span class=logo-fallback>MC</span>'" />
+        </div>
+        <div class="brand-name">Mahir Chef</div>
+        <div class="brand-divider"></div>
+        <div class="brand-sign">Dadın imzası</div>
+      </aside>
+    </section>
+  </div>
+
+  <script>
+    const DISPLAY_KEY = "mahir_chef_customer_display_v1";
+    const fmt = n => (Number(n) || 0).toFixed(2) + " ₼";
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+
+    function applyState(data) {
+      if (!data || typeof data !== "object") return;
+      document.body.classList.toggle("light", data.theme === "light");
+
+      const idle = document.getElementById("idle-view");
+      const order = document.getElementById("order-view");
+      const items = Array.isArray(data.items) ? data.items : [];
+
+      if (!items.length) {
+        idle.classList.remove("hidden");
+        order.classList.add("hidden");
+        return;
+      }
+
+      idle.classList.add("hidden");
+      order.classList.remove("hidden");
+
+      document.getElementById("ord-no").textContent = data.no ? ("Çek №" + data.no) : "";
+      document.getElementById("ord-items").innerHTML = items.map(it => {
+        const qty = Number(it.qty) || 1;
+        const sum = (Number(it.price) || 0) * qty;
+        return `
+          <div class="item-row">
+            <div class="item-name">${esc(it.name)}</div>
+            <div class="item-qty">${qty} əd.</div>
+            <div class="item-price">${fmt(sum)}</div>
+          </div>
+        `;
+      }).join("");
+
+      const deliv = Number(data.deliveryFee) || 0;
+      const delivRow = document.getElementById("ord-deliv-row");
+      if (deliv > 0) {
+        delivRow.classList.remove("hidden");
+        document.getElementById("ord-deliv").textContent = fmt(deliv);
+      } else {
+        delivRow.classList.add("hidden");
+      }
+
+      const subtotal = items.reduce((s, it) => s + (Number(it.price) || 0) * (Number(it.qty) || 1), 0);
+      document.getElementById("ord-total").textContent = fmt(subtotal + deliv);
+    }
+
+    // Load last state on open
+    try {
+      const saved = localStorage.getItem(DISPLAY_KEY);
+      if (saved) applyState(JSON.parse(saved));
+    } catch (_) {}
+
+    // Live updates via BroadcastChannel
+    if ("BroadcastChannel" in window) {
+      const ch = new BroadcastChannel(DISPLAY_KEY);
+      ch.onmessage = e => applyState(e.data);
+    }
+
+    // Fallback sync via localStorage event
+    window.addEventListener("storage", e => {
+      if (e.key === DISPLAY_KEY && e.newValue) {
+        try { applyState(JSON.parse(e.newValue)); } catch (_) {}
+      }
+    });
+
+    // Double-click anywhere to enter/exit fullscreen on the second screen
+    document.addEventListener("dblclick", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>
