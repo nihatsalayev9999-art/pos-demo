@@ -343,6 +343,10 @@
           🔔 <span class="badge" id="notif-badge">0</span>
         </button>
         <button id="btn-tools" title="Cihazlar və alətlər">⚙ Alətlər</button>
+        <button id="btn-customer-display" title="Arxa müştəri ekranını aç">Müştəri ekranı</button>
+        <button id="btn-system-status" title="Sistem vəziyyəti və xətalar">
+          <span id="sys-dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#16a34a;margin-right:6px;vertical-align:middle;"></span>Sistem
+        </button>
         <button id="btn-theme" title="Ağ / Qaranlıq tema">◐</button>
         <button id="btn-logout" class="btn-danger btn-sm">Çıxış</button>
       </div>
@@ -1470,6 +1474,228 @@
     applyTheme();
     renderKeypad();
     updateBadges();
+  </script>
+    <script>
+    (function () {
+      const DISPLAY_KEY = "mahir_chef_customer_display_v1";
+      const LOG_KEY = "mahir_chef_sys_logs_v1";
+      let displayChannel = null;
+      let displayWin = null;
+      let lastPrintAt = localStorage.getItem("mahir_chef_last_print") || "";
+
+      try {
+        if ("BroadcastChannel" in window) displayChannel = new BroadcastChannel(DISPLAY_KEY);
+      } catch (_) {}
+
+      function loadLogs() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(LOG_KEY) || "[]");
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) { return []; }
+      }
+
+      function saveLogs(logs) {
+        try { localStorage.setItem(LOG_KEY, JSON.stringify(logs.slice(0, 60))); } catch (_) {}
+      }
+
+      function updateSysDot() {
+        const dot = document.getElementById("sys-dot");
+        if (!dot) return;
+        const logs = loadLogs();
+        if (!navigator.onLine) {
+          dot.style.background = "#dc2626";
+        } else if (logs.length > 0) {
+          dot.style.background = "#d97706";
+        } else {
+          dot.style.background = "#16a34a";
+        }
+      }
+
+      function logSysError(msg) {
+        const now = new Date();
+        const time = now.toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        const date = now.toLocaleDateString("az-AZ");
+        const logs = loadLogs();
+        logs.unshift({ at: date + " " + time, msg: String(msg || "Naməlum xəta") });
+        saveLogs(logs);
+        updateSysDot();
+      }
+
+      function getCurrentTheme() {
+        if (document.body.classList.contains("light")) return "light";
+        if (document.documentElement.dataset.theme === "light") return "light";
+        if (document.body.classList.contains("dark")) return "dark";
+        if (document.documentElement.dataset.theme === "dark") return "dark";
+        return "dark";
+      }
+
+      function pushCustomerDisplay() {
+        let payload = { theme: getCurrentTheme(), no: null, deliveryFee: 0, items: [] };
+        try {
+          const c = typeof getActiveCheck === "function" ? getActiveCheck() : null;
+          if (c && c.status === "open" && Array.isArray(c.items) && c.items.length > 0) {
+            payload = {
+              theme: getCurrentTheme(),
+              no: c.no,
+              deliveryFee: Number(c.deliveryFee) || 0,
+              items: c.items.map(it => ({
+                name: it.name,
+                qty: Number(it.qty) || 1,
+                price: Number(it.price) || 0
+              }))
+            };
+          }
+        } catch (err) {
+          logSysError("Müştəri ekranı məlumatı hazırlanmadı");
+        }
+        try { localStorage.setItem(DISPLAY_KEY, JSON.stringify(payload)); } catch (_) {}
+        try { displayChannel && displayChannel.postMessage(payload); } catch (_) {}
+      }
+
+      function openSystemModal() {
+        const logs = loadLogs();
+        const online = navigator.onLine;
+        const rowsHtml = logs.length
+          ? logs.map(l => `
+              <div style="padding:8px 10px;border-bottom:1px solid var(--border,#ddd);font-size:13px;display:flex;gap:10px;">
+                <span style="opacity:.65;white-space:nowrap;">${esc(l.at)}</span>
+                <span>${esc(l.msg)}</span>
+              </div>
+            `).join("")
+          : `<div style="padding:16px;text-align:center;opacity:.65;font-size:13px;">Xəta qeydə alınmayıb.</div>`;
+
+        openModal(`
+          <div style="min-width:min(460px,90vw);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <h3 style="margin:0;">Sistem vəziyyəti</h3>
+              <button id="sys-close-x" class="btn-sm">✕</button>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;font-size:13px;">
+              <div style="padding:10px;border:1px solid var(--border,#ddd);border-radius:10px;">
+                <div style="opacity:.65;">İnternet</div>
+                <div style="font-weight:700;color:${online ? "#16a34a" : "#dc2626"};">${online ? "Var" : "Yoxdur"}</div>
+              </div>
+              <div style="padding:10px;border:1px solid var(--border,#ddd);border-radius:10px;">
+                <div style="opacity:.65;">Son çap</div>
+                <div style="font-weight:700;">${lastPrintAt ? esc(lastPrintAt) : "—"}</div>
+              </div>
+              <div style="padding:10px;border:1px solid var(--border,#ddd);border-radius:10px;">
+                <div style="opacity:.65;">Müştəri ekranı</div>
+                <div style="font-weight:700;">${displayWin && !displayWin.closed ? "Açıqdır" : "Bağlıdır"}</div>
+              </div>
+              <div style="padding:10px;border:1px solid var(--border,#ddd);border-radius:10px;">
+                <div style="opacity:.65;">Qeydə alınan xəta</div>
+                <div style="font-weight:700;">${logs.length}</div>
+              </div>
+            </div>
+
+            <div style="font-weight:600;font-size:13px;margin-bottom:6px;">Xətalar siyahısı</div>
+            <div style="max-height:220px;overflow-y:auto;border:1px solid var(--border,#ddd);border-radius:10px;margin-bottom:12px;">
+              ${rowsHtml}
+            </div>
+
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+              <button id="sys-clear-logs">Təmizlə</button>
+              <button id="sys-copy-logs" class="btn-primary">Kopyala</button>
+            </div>
+          </div>
+        `);
+
+        document.getElementById("sys-close-x").onclick = () => {
+          document.getElementById("modal-root").classList.add("hidden");
+        };
+        document.getElementById("sys-clear-logs").onclick = () => {
+          saveLogs([]);
+          updateSysDot();
+          openSystemModal();
+        };
+        document.getElementById("sys-copy-logs").onclick = async () => {
+          const text = [
+            "Mahir Chef POS — Sistem vəziyyəti",
+            "İnternet: " + (navigator.onLine ? "Var" : "Yoxdur"),
+            "Son çap: " + (lastPrintAt || "—"),
+            "Xətalar:",
+            ...(logs.length ? logs.map(l => `- ${l.at}: ${l.msg}`) : ["- Yoxdur"])
+          ].join("\n");
+          try {
+            await navigator.clipboard.writeText(text);
+            if (typeof toast === "function") toast("Xəta siyahısı kopyalandı");
+          } catch (_) {
+            prompt("Kopyalayın:", text);
+          }
+        };
+      }
+
+      // Button events
+      const btnSys = document.getElementById("btn-system-status");
+      if (btnSys) btnSys.addEventListener("click", openSystemModal);
+
+      const btnDisp = document.getElementById("btn-customer-display");
+      if (btnDisp) {
+        btnDisp.addEventListener("click", () => {
+          displayWin = window.open("musteri.html", "mahir_chef_customer", "width=1100,height=700");
+          if (!displayWin) {
+            logSysError("Müştəri ekranı açıla bilmədi (brauzer pəncərəni blokladı)");
+            if (typeof toast === "function") toast("Müştəri ekranı bloklandı — icazə verin");
+          } else {
+            setTimeout(pushCustomerDisplay, 400);
+          }
+        });
+      }
+
+      // Auto-sync customer display whenever order panel or state updates
+      if (typeof renderOrderPanel === "function") {
+        const origRenderOrder = renderOrderPanel;
+        window.renderOrderPanel = function () {
+          const r = origRenderOrder.apply(this, arguments);
+          pushCustomerDisplay();
+          return r;
+        };
+      }
+      if (typeof saveState === "function") {
+        const origSaveState = saveState;
+        window.saveState = function () {
+          try {
+            const r = origSaveState.apply(this, arguments);
+            pushCustomerDisplay();
+            return r;
+          } catch (err) {
+            logSysError("Sifariş yaddaşa yazılmadı");
+            throw err;
+          }
+        };
+      }
+
+      // Track theme changes
+      const btnTheme = document.getElementById("btn-theme");
+      if (btnTheme) btnTheme.addEventListener("click", () => setTimeout(pushCustomerDisplay, 60));
+
+      // Track print timestamp & errors
+      const origPrint = window.print;
+      window.print = function () {
+        try {
+          const t = new Date().toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit" });
+          lastPrintAt = t;
+          localStorage.setItem("mahir_chef_last_print", t);
+          return origPrint.apply(this, arguments);
+        } catch (_) {
+          logSysError("Çap zamanı xəta yarandı");
+        }
+      };
+
+      // Auto-log internet & runtime errors
+      window.addEventListener("offline", () => {
+        logSysError("İnternet kəsildi");
+        updateSysDot();
+      });
+      window.addEventListener("online", updateSysDot);
+      window.addEventListener("error", () => logSysError("Sistemdə texniki xəta baş verdi"));
+      window.addEventListener("unhandledrejection", () => logSysError("Gözlənilməz əməliyyat xətası"));
+
+      updateSysDot();
+      pushCustomerDisplay();
+    })();
   </script>
 </body>
 </html>
